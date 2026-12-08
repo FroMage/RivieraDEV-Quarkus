@@ -150,4 +150,9 @@ public class Slot extends PanacheEntity implements Comparable<Slot> {
 		}
 		return ret;
 	}
+
+    /** All distinct days having at least one slot, in chronological order. */
+    public static List<Date> findDays() {
+        return (List) list("select distinct date_trunc('day', startDate) from Slot ORDER BY date_trunc('day', startDate)");
+    }
 }

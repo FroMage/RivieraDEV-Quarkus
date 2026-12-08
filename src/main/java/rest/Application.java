@@ -65,7 +65,7 @@ public class Application extends ControllerWithUser<User> {
 		public static native TemplateInstance index(String promotedPage2, boolean displayCountdown, String eventStartDateStr, 
 				String eventEndDateStr, String googleMapApiKey, boolean displayPreviousSpeakers, 
 				Map<SponsorShip, List<Sponsor>> sponsors, boolean lunchesAndPartySoldOut, 
-				List<Sponsor> sponsorsPreviousYears, List<Speaker> speakersPreviousYears, 
+				List<Sponsor> sponsorsPreviousYears, List<PreviousSpeaker> speakersPreviousYears, 
 				List<Speaker> speakersStar, String sponsoringLeafletUrl, String cancelledUrl);
 
 		public static native TemplateInstance photos();
@@ -89,7 +89,7 @@ public class Application extends ControllerWithUser<User> {
 		public static native TemplateInstance talks(List<TalkTheme> themes, Level[] levels, List<Talk> talks,
 				List<TalkType> types, Language[] languages);
 
-		public static native TemplateInstance speakers(List<Speaker> speakers, List<Speaker> speakersPreviousYears,
+		public static native TemplateInstance speakers(List<Speaker> speakers, List<PreviousSpeaker> speakersPreviousYears,
 				boolean displayPreviousSpeakers);
 
 		public static native TemplateInstance speaker(Speaker speaker);
@@ -186,8 +186,8 @@ public class Application extends ControllerWithUser<User> {
         Sponsor.SponsorsToDisplay sponsorsToDisplay = Sponsor.getSponsorsToDisplay();
         Map<SponsorShip, List<Sponsor>> sponsors = sponsorsToDisplay.getSponsors();
         List<Sponsor> sponsorsPreviousYears = sponsorsToDisplay.getSponsorsPreviousYears();
-        List<Speaker> speakersPreviousYears = PreviousSpeaker.list("ORDER BY lastName, firstName");
-        List<Speaker> speakersStar = Speaker.list("star = true ORDER BY lastName, firstName");
+        List<PreviousSpeaker> speakersPreviousYears = PreviousSpeaker.findAllOrderedByLastName();
+        List<Speaker> speakersStar = Speaker.findStars();
 
         boolean lunchesAndPartySoldOut = sponsors.get(SponsorShip.Lunches) != null
                 && sponsors.get(SponsorShip.Lunches).size() > 0 && sponsors.get(SponsorShip.Party) != null
@@ -276,11 +276,9 @@ public class Application extends ControllerWithUser<User> {
 
         List<Date> days = null;
         if (!displayFullSchedule) {
-            days = (List)TemporarySlot.list(
-                    "select distinct date_trunc('day', startDate) from TemporarySlot ORDER BY date_trunc('day', startDate)");
+            days = TemporarySlot.findDays();
         } else {
-            days = (List)Slot.list(
-                    "select distinct date_trunc('day', startDate) from Slot ORDER BY date_trunc('day', startDate)");
+            days = Slot.findDays();
         }
         List<Track> tracks = Track.listAll();
         Collections.sort(tracks);
@@ -328,7 +326,7 @@ public class Application extends ControllerWithUser<User> {
         Level[] levels = Level.values();
         List<TalkType> types = TalkType.findUsedTypes();
         Collections.sort(types);
-        List<Talk> talks = Talk.list("isHiddenInTalksPage = false");
+        List<Talk> talks = Talk.findVisibleInTalksPage();
         Collections.sort(talks);
         Language[] languages = Language.values();
         return Templates.talks(themes, levels, talks, types, languages);
@@ -336,8 +334,8 @@ public class Application extends ControllerWithUser<User> {
     
     @Path("/speakers")
     public TemplateInstance speakers() {
-        List<Speaker> speakers = Speaker.list("ORDER BY lastName, firstName");
-        List<Speaker> speakersPreviousYears = PreviousSpeaker.list("ORDER BY lastName, firstName");
+        List<Speaker> speakers = Speaker.findAllOrderedByLastName();
+        List<PreviousSpeaker> speakersPreviousYears = PreviousSpeaker.findAllOrderedByLastName();
         boolean displayPreviousSpeakers = !Configuration.displayNewSpeakers();
 
         return Templates.speakers(speakers, speakersPreviousYears, displayPreviousSpeakers);
@@ -367,7 +365,7 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/talk/{secret}/submit-slides")
     public TemplateInstance submitSlides(String secret) {
-        Talk talk = Talk.find("slidesSecret", secret).firstResult();
+        Talk talk = Talk.findBySlidesSecret(secret);
         notFoundIfNull(talk);
         return Templates.submitSlides(talk);
     }
@@ -375,7 +373,7 @@ public class Application extends ControllerWithUser<User> {
     @Path("/talk/{secret}/submit-slides")
     @POST
     public void submitSlidesPost(String secret, @RestForm String slidesUrl) {
-        Talk talk = Talk.find("slidesSecret", secret).firstResult();
+        Talk talk = Talk.findBySlidesSecret(secret);
         notFoundIfNull(talk);
         String url = slidesUrl == null ? "" : slidesUrl.trim();
         if (isWebUrl(url)) {
@@ -556,7 +554,7 @@ public class Application extends ControllerWithUser<User> {
     @Path("/schools")
     public TemplateInstance schools() {
         SponsorShip sponsorShip = SponsorShip.Schools;
-        List<Sponsor> sponsors = Sponsor.list("level", sponsorShip);
+        List<Sponsor> sponsors = Sponsor.findByLevel(sponsorShip);
         return Templates.schools(sponsorShip, sponsors);
     }
 

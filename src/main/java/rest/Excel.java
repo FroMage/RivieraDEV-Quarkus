@@ -41,8 +41,7 @@ public class Excel extends Controller {
 	public byte[] excel() throws IOException {
 		try(XSSFWorkbook wb = new XSSFWorkbook()){
 			// data
-	        List<Date> days = (List)Slot.list(
-	                    "select distinct date_trunc('day', startDate) from Slot ORDER BY date_trunc('day', startDate)");
+	        List<Date> days = Slot.findDays();
 	        List<Track> tracks = Track.listAll();
 	        Collections.sort(tracks);
 	        List<TalkTheme> themes = TalkTheme.findUsedThemes();
