@@ -77,4 +77,20 @@ public class Speaker extends PanacheEntity implements Comparable<Speaker> {
 		}
 		return talksTwitter.toString();
 	}
+
+	public static List<Speaker> findAllOrderedByLastName() {
+		return list("ORDER BY lastName, firstName");
+	}
+
+	public static List<Speaker> findAllOrderedByFirstName() {
+		return list("ORDER BY firstName, lastName");
+	}
+
+	public static List<Speaker> findStars() {
+		return list("star = true ORDER BY lastName, firstName");
+	}
+
+	public static Speaker findByEmail(String email) {
+		return find("email", email).firstResult();
+	}
 }

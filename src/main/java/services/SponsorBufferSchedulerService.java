@@ -119,7 +119,7 @@ public class SponsorBufferSchedulerService {
             return;
         }
 
-        Sponsor sponsor = Sponsor.find("bufferPost IS NULL AND level != ?1 ORDER BY id", SponsorShip.PreviousYears).firstResult();
+        Sponsor sponsor = Sponsor.findNextWithoutBufferPost();
 
         if (sponsor == null) {
             Log.info("No more sponsors to process, stopping scheduler");
@@ -221,7 +221,7 @@ public class SponsorBufferSchedulerService {
     private static final LocalTime MIDDAY = LocalTime.of(12, 0);
 
     private Instant computeNextSlot() {
-        BufferPost latest = BufferPost.find("sponsor IS NOT NULL AND scheduledDate IS NOT NULL ORDER BY scheduledDate DESC").firstResult();
+        BufferPost latest = BufferPost.findLatestScheduledForSponsors();
         Instant maxScheduled = latest != null ? latest.scheduledDate : null;
 
         ZonedDateTime now = ZonedDateTime.now(PARIS);
@@ -286,9 +286,9 @@ public class SponsorBufferSchedulerService {
     }
 
     public SchedulerStatus getStatus() {
-        long totalSponsors = Sponsor.count("level != ?1", SponsorShip.PreviousYears);
-        long processedSponsors = Sponsor.count("bufferPost IS NOT NULL AND level != ?1", SponsorShip.PreviousYears);
-        long remainingSponsors = Sponsor.count("bufferPost IS NULL AND level != ?1", SponsorShip.PreviousYears);
+        long totalSponsors = Sponsor.countForBuffer();
+        long processedSponsors = Sponsor.countWithBufferPost();
+        long remainingSponsors = Sponsor.countWithoutBufferPost();
 
         return new SchedulerStatus(isRunning, totalSponsors, processedSponsors, remainingSponsors);
     }

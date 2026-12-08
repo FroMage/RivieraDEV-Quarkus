@@ -61,4 +61,8 @@ public class Organiser extends PanacheEntity {
 	public static List<Organiser> cfp() {
 		return list("cfp = true ORDER BY firstname, lastname");
 	}
+
+	public static List<Organiser> findAllOrderedByLastName() {
+		return list("ORDER BY lastName, firstName");
+	}
 }

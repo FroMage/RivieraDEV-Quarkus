@@ -1,5 +1,6 @@
 package model;
 
+import java.util.List;
 import io.quarkus.arc.Arc;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import io.quarkus.logging.Log;
@@ -52,5 +53,21 @@ public class BufferPost extends PanacheEntity {
                 Log.warnf(e, "Failed to cancel Buffer API posts for BufferPost #%d", id);
             }
         }
+    }
+
+    public static List<BufferPost> findForTalks() {
+        return list("talk IS NOT NULL");
+    }
+
+    public static List<BufferPost> findForSponsors() {
+        return list("sponsor IS NOT NULL");
+    }
+
+    public static BufferPost findLatestScheduledForTalks() {
+        return find("talk IS NOT NULL AND scheduledDate IS NOT NULL ORDER BY scheduledDate DESC").firstResult();
+    }
+
+    public static BufferPost findLatestScheduledForSponsors() {
+        return find("sponsor IS NOT NULL AND scheduledDate IS NOT NULL ORDER BY scheduledDate DESC").firstResult();
     }
 }

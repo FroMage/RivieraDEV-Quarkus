@@ -57,5 +57,9 @@ public class TemporarySlot extends PanacheEntity {
 	public static List<TemporarySlot> findPerDay(Date day){
 		return list("date_trunc('day', startDate) = ?1 ORDER BY startDate", day);
 	}
-	
+
+	/** All distinct days having at least one temporary slot, in chronological order. */
+	public static List<Date> findDays() {
+		return (List) list("select distinct date_trunc('day', startDate) from TemporarySlot ORDER BY date_trunc('day', startDate)");
+	}
 }

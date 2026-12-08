@@ -41,4 +41,7 @@ public class TalkTheme extends PanacheEntity implements Comparable<TalkTheme>{
 		return list("SELECT DISTINCT talk.theme FROM Talk talk");
 	}
 
+	public static TalkTheme findByTheme(String theme) {
+		return find("theme", theme).firstResult();
+	}
 }

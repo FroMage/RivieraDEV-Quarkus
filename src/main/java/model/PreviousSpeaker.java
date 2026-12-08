@@ -1,5 +1,6 @@
 package model;
 
+import java.util.List;
 import java.sql.Blob;
 import java.time.Instant;
 import java.util.Date;
@@ -44,5 +45,9 @@ public class PreviousSpeaker extends PanacheEntity implements Comparable<Previou
 	@Override
 	public int compareTo(PreviousSpeaker o) {
 		return toString().compareTo(o.toString());
+	}
+
+	public static List<PreviousSpeaker> findAllOrderedByLastName() {
+		return list("ORDER BY lastName, firstName");
 	}
 }

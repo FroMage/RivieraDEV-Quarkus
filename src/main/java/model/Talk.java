@@ -163,7 +163,7 @@ public class Talk extends PanacheEntity implements Comparable<Talk> {
 	}
 
 	public static List<Talk> findKeynotes() {
-		return Talk.list("track IS NULL AND isBreak = '" + BreakType.NotABreak + "' AND isHiddenInTalksPage = false");
+		return list("track IS NULL AND isBreak = ?1 AND isHiddenInTalksPage = false", BreakType.NotABreak);
 	}
 
 	public void like(){
@@ -180,5 +180,39 @@ public class Talk extends PanacheEntity implements Comparable<Talk> {
 		else if(this.nbLikes > 0){
 			this.nbLikes--;
 		}
+	}
+
+	public static Talk findBySlidesSecret(String slidesSecret) {
+		return find("slidesSecret", slidesSecret).firstResult();
+	}
+
+	public static Talk findByImportId(String importId) {
+		return find("importId", importId).firstResult();
+	}
+
+	public static List<Talk> findVisibleInTalksPage() {
+		return list("isHiddenInTalksPage = false");
+	}
+
+	/** All talks which are not breaks. */
+	public static List<Talk> findNotBreaks() {
+		return list("isBreak = ?1", BreakType.NotABreak);
+	}
+
+	public static List<Talk> findNotBreaksWithoutSlides() {
+		return list("isBreak = ?1 AND slidesUrl IS NULL", BreakType.NotABreak);
+	}
+
+	/** Next talk not yet scheduled on Buffer. */
+	public static Talk findNextWithoutBufferPost() {
+		return find("bufferPost IS NULL ORDER BY id").firstResult();
+	}
+
+	public static long countWithBufferPost() {
+		return count("bufferPost IS NOT NULL");
+	}
+
+	public static long countWithoutBufferPost() {
+		return count("bufferPost IS NULL");
 	}
 }

@@ -41,4 +41,7 @@ public class TalkType extends PanacheEntity implements Comparable<TalkType>{
 		return list("SELECT DISTINCT talk.type FROM Talk talk");
 	}
 
+	public static TalkType findByTypeEN(String typeEN) {
+		return find("typeEN", typeEN).firstResult();
+	}
 }

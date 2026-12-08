@@ -141,7 +141,7 @@ public class Sponsor extends PanacheEntity implements Comparable<Sponsor> {
         Map<SponsorShip, List<Sponsor>> sponsors = new TreeMap<SponsorShip, List<Sponsor>>();
         for (SponsorShip sponsorShip : SponsorShip.values()) {
             if (sponsorShip != SponsorShip.PreviousYears) {
-                List<Sponsor> sponsorsBySponsorShip = Sponsor.list("level", sponsorShip);
+                List<Sponsor> sponsorsBySponsorShip = findByLevel(sponsorShip);
                 if (sponsorsBySponsorShip != null && sponsorsBySponsorShip.size() > 0) {
                     mustDisplaySponsorsPreviousYears = false;
                     Collections.sort(sponsorsBySponsorShip);
@@ -152,11 +152,36 @@ public class Sponsor extends PanacheEntity implements Comparable<Sponsor> {
 
         List<Sponsor> sponsorsPreviousYears = null;
         if (mustDisplaySponsorsPreviousYears) {
-            sponsorsPreviousYears = Sponsor.list("level", SponsorShip.PreviousYears);
+            sponsorsPreviousYears = findByLevel(SponsorShip.PreviousYears);
             Collections.sort(sponsorsPreviousYears);
         }
 
         return new SponsorsToDisplay(sponsors, sponsorsPreviousYears);
     }
 
+    public static List<Sponsor> findByLevel(SponsorShip level) {
+        return list("level", level);
+    }
+
+    public static List<Sponsor> findAllOrderedByCompany() {
+        return list("ORDER BY company");
+    }
+
+    /** Next sponsor (other than previous years') not yet scheduled on Buffer. */
+    public static Sponsor findNextWithoutBufferPost() {
+        return find("bufferPost IS NULL AND level != ?1 ORDER BY id", SponsorShip.PreviousYears).firstResult();
+    }
+
+    /** Sponsors eligible for Buffer posts (all but previous years'). */
+    public static long countForBuffer() {
+        return count("level != ?1", SponsorShip.PreviousYears);
+    }
+
+    public static long countWithBufferPost() {
+        return count("bufferPost IS NOT NULL AND level != ?1", SponsorShip.PreviousYears);
+    }
+
+    public static long countWithoutBufferPost() {
+        return count("bufferPost IS NULL AND level != ?1", SponsorShip.PreviousYears);
+    }
 }

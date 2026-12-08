@@ -33,7 +33,6 @@ import io.quarkiverse.renarde.Controller;
 import io.quarkiverse.renarde.pdf.Pdf;
 import io.quarkiverse.renarde.util.FileUtils;
 import io.quarkus.logging.Log;
-import io.quarkus.panache.common.Sort;
 import io.quarkus.qute.CheckedTemplate;
 import io.quarkus.qute.TemplateData;
 import io.quarkus.qute.TemplateInstance;
@@ -166,7 +165,7 @@ public class Admin extends Controller {
                 for (String jsonCategory : jsonTalk.categories) {
                     Log.infof(" Category %s", jsonCategory);
 
-                    TalkTheme talkTheme = TalkTheme.find("theme", jsonCategory).firstResult();
+                    TalkTheme talkTheme = TalkTheme.findByTheme(jsonCategory);
                     if (talkTheme == null) {
                         talkTheme = new TalkTheme();
                         talkTheme.theme = jsonCategory;
@@ -181,7 +180,7 @@ public class Admin extends Controller {
                 Log.infof("Importing %s formats", jsonTalk.formats.size());
                 for (String jsonFormat : jsonTalk.formats) {
                     Log.infof(" Format %s", jsonFormat);
-                    TalkType talkType = TalkType.find("typeEN", jsonFormat).firstResult();
+                    TalkType talkType = TalkType.findByTypeEN(jsonFormat);
                     if (talkType == null) {
                         talkType = new TalkType();
                         talkType.typeEN = jsonFormat;
@@ -194,7 +193,7 @@ public class Admin extends Controller {
                 Log.infof("Importing %s speakers", jsonTalk.speakers.size());
                 for (JsonSpeaker jsonSpeaker : jsonTalk.speakers) {
                     Log.infof(" Speaker %s, bio: %s", jsonSpeaker.name, jsonSpeaker.bio);
-                    Speaker speaker = Speaker.find("email", jsonSpeaker.email).firstResult();
+                    Speaker speaker = Speaker.findByEmail(jsonSpeaker.email);
                     if (speaker == null) {
 
                         speaker = new Speaker();
@@ -263,7 +262,7 @@ public class Admin extends Controller {
             Log.infof("Importing %s talks", program.proposals.size());
             for (JsonTalk jsonTalk : program.proposals) {
                 Log.infof(" Talk %s", jsonTalk.id);
-                Talk talk = Talk.find("importId", jsonTalk.id).firstResult();
+                Talk talk = Talk.findByImportId(jsonTalk.id);
                 if (talk == null) {
                     talk = new Talk();
                     talk.descriptionEN = jsonTalk.abstractField;
@@ -326,12 +325,12 @@ public class Admin extends Controller {
     }
     
     public TemplateInstance speakerEmails() {
-        List<Speaker> speakers = Speaker.list("ORDER BY firstName,lastName");
+        List<Speaker> speakers = Speaker.findAllOrderedByFirstName();
         return Templates.speakerEmails(speakers);
     }
 
     public TemplateInstance speakerEmailCompany() {
-        List<Speaker> speakers = Speaker.list("ORDER BY firstName,lastName");
+        List<Speaker> speakers = Speaker.findAllOrderedByFirstName();
         return Templates.speakerEmailsCompany(speakers);
     }
 
@@ -353,7 +352,7 @@ public class Admin extends Controller {
     }
     
     public TemplateInstance speakerBadges() {
-    	List<Speaker> speakers = Speaker.listAll(Sort.by("lastName").and("firstName"));
+    	List<Speaker> speakers = Speaker.findAllOrderedByLastName();
     	List<Badge> badges = new ArrayList<Badge>();
     	for (Speaker speaker : speakers) {
 			badges.add(new Badge(speaker.firstName, speaker.lastName, speaker.company, "SPEAKER", speaker.email));
@@ -362,7 +361,7 @@ public class Admin extends Controller {
     }
 
     public TemplateInstance organiserBadges() {
-    	List<Organiser> organisers = Organiser.listAll(Sort.by("lastName").and("firstName"));
+    	List<Organiser> organisers = Organiser.findAllOrderedByLastName();
     	List<Badge> badges = new ArrayList<Badge>();
     	for (Organiser organiser : organisers) {
 			badges.add(new Badge(organiser.firstName, organiser.lastName, organiser.company, "STAFF", null));
@@ -371,7 +370,7 @@ public class Admin extends Controller {
     }
 
     public TemplateInstance sponsorBadges() {
-    	List<Sponsor> sponsors = Sponsor.listAll(Sort.by("company"));
+    	List<Sponsor> sponsors = Sponsor.findAllOrderedByCompany();
     	List<Badge> badges = new ArrayList<Badge>();
     	for (Sponsor sponsor : sponsors) {
     		if(sponsor.level != SponsorShip.PreviousYears) {
@@ -403,15 +402,14 @@ public class Admin extends Controller {
     }
 
     public TemplateInstance index() {
-        List<Date> days = (List)Slot.list(
-                    "select distinct date_trunc('day', startDate) from Slot ORDER BY date_trunc('day', startDate)");
+        List<Date> days = Slot.findDays();
 
         return Templates.index(days);
     }
 
     public TemplateInstance bufferScheduler() {
         TalkBufferSchedulerService.SchedulerStatus status = bufferSchedulerService.getStatus();
-        List<BufferPost> posts = BufferPost.list("talk IS NOT NULL");
+        List<BufferPost> posts = BufferPost.findForTalks();
         return Templates.bufferScheduler(status, posts);
     }
 
@@ -452,7 +450,7 @@ public class Admin extends Controller {
 
     public TemplateInstance sponsorScheduler() {
         SponsorBufferSchedulerService.SchedulerStatus status = sponsorBufferSchedulerService.getStatus();
-        List<BufferPost> posts = BufferPost.list("sponsor IS NOT NULL");
+        List<BufferPost> posts = BufferPost.findForSponsors();
         return Templates.sponsorScheduler(status, posts);
     }
 
@@ -481,7 +479,7 @@ public class Admin extends Controller {
     }
 
     public TemplateInstance slidesSecrets() {
-        List<Talk> talks = Talk.list("isBreak = ?1", BreakType.NotABreak);
+        List<Talk> talks = Talk.findNotBreaks();
         return Templates.slidesSecrets(talks);
     }
 
@@ -494,7 +492,7 @@ public class Admin extends Controller {
 
     @POST
     public void sendSlidesEmails() {
-        List<Talk> talks = Talk.list("isBreak = ?1 AND slidesUrl IS NULL", BreakType.NotABreak);
+        List<Talk> talks = Talk.findNotBreaksWithoutSlides();
         int sent = 0;
         List<String> errors = new ArrayList<>();
         for (Talk talk : talks) {
