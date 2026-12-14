@@ -9,10 +9,11 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
 
 @Entity
-public class TalkTheme extends PanacheEntity implements Comparable<TalkTheme>{
+public class TalkTheme extends ManagedEntity implements Comparable<TalkTheme>{
 	
 	@NotBlank
 	public String theme;
@@ -37,11 +38,14 @@ public class TalkTheme extends PanacheEntity implements Comparable<TalkTheme>{
 		return theme.compareTo(other.theme);
 	}
 
-	public static List<TalkTheme> findUsedThemes() {
-		return list("SELECT DISTINCT talk.theme FROM Talk talk");
-	}
+    public interface Repo extends ManagedRepository<TalkTheme> {
 
-	public static TalkTheme findByTheme(String theme) {
-		return find("theme", theme).firstResult();
-	}
+    	default List<TalkTheme> findUsedThemes() {
+    		return list("SELECT DISTINCT talk.theme FROM Talk talk");
+    	}
+
+    	default TalkTheme findByTheme(String theme) {
+    		return find("theme", theme).firstResult();
+    	}
+    }
 }

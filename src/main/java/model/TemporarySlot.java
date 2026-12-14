@@ -4,7 +4,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
 import io.quarkus.qute.TemplateData;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,7 +14,7 @@ import jakarta.validation.constraints.NotNull;
 
 @TemplateData
 @Entity
-public class TemporarySlot extends PanacheEntity {
+public class TemporarySlot extends ManagedEntity {
 	
 	@Field("startDate")
 	@NotNull
@@ -53,13 +54,16 @@ public class TemporarySlot extends PanacheEntity {
 
 		return strbuf.toString();
 	}
-	
-	public static List<TemporarySlot> findPerDay(Date day){
-		return list("date_trunc('day', startDate) = ?1 ORDER BY startDate", day);
-	}
 
-	/** All distinct days having at least one temporary slot, in chronological order. */
-	public static List<Date> findDays() {
-		return (List) list("select distinct date_trunc('day', startDate) from TemporarySlot ORDER BY date_trunc('day', startDate)");
-	}
+    public interface Repo extends ManagedRepository<TemporarySlot> {
+
+    	default List<TemporarySlot> findPerDay(Date day){
+    		return list("date_trunc('day', startDate) = ?1 ORDER BY startDate", day);
+    	}
+
+    	/** All distinct days having at least one temporary slot, in chronological order. */
+    	default List<Date> findDays() {
+    		return (List) list("select distinct date_trunc('day', startDate) from TemporarySlot ORDER BY date_trunc('day', startDate)");
+    	}
+    }
 }

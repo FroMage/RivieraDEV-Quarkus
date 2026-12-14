@@ -6,14 +6,15 @@ import java.util.Set;
 import io.quarkiverse.renarde.security.RenardeUser;
 import io.quarkiverse.renarde.security.RenardeUserWithPassword;
 import io.quarkus.elytron.security.common.BcryptUtil;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
 import jakarta.persistence.Entity;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.validation.constraints.NotBlank;
 
 @Entity(name = "user_table")
-public class User extends PanacheEntity implements RenardeUserWithPassword {
+public class User extends ManagedEntity implements RenardeUserWithPassword {
 
 	@NotBlank
 	public String firstName, lastName, userName;
@@ -68,7 +69,10 @@ public class User extends PanacheEntity implements RenardeUserWithPassword {
 		return password;
 	}
 
-	public static User findByUsername(String userName) {
-		return find("userName", userName).firstResult();
-	}
+    public interface Repo extends ManagedRepository<User> {
+
+    	default User findByUsername(String userName) {
+    		return find("userName", userName).firstResult();
+    	}
+    }
 }

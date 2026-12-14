@@ -6,10 +6,11 @@ import java.util.Date;
 import jakarta.persistence.Entity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
 
 @Entity
-public class PricePackDate extends PanacheEntity {
+public class PricePackDate extends ManagedEntity {
 
 	@NotNull
     public Date blindBirdEndDate;
@@ -31,5 +32,8 @@ public class PricePackDate extends PanacheEntity {
 			  .append(" - ")
 			  .append(dateFormat.format(regularEndDate));
       return strbuf.toString();
+    }
+
+    public interface Repo extends ManagedRepository<PricePackDate> {
     }
 }

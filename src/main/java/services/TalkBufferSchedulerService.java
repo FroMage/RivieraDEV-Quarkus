@@ -1,5 +1,7 @@
 package services;
 
+import model.BufferPost_;
+import model.Talk_;
 import graphql.buffer.Account;
 import graphql.buffer.BufferClient;
 import graphql.buffer.Channel;
@@ -130,7 +132,7 @@ public class TalkBufferSchedulerService {
         }
 
         // Find first talk without buffer post, ordered by id
-        Talk talk = Talk.findNextWithoutBufferPost();
+        Talk talk = Talk_.repo().findNextWithoutBufferPost();
 
         if (talk == null) {
             Log.info("No more talks to process, stopping scheduler");
@@ -244,7 +246,7 @@ public class TalkBufferSchedulerService {
     private static final LocalTime AFTERNOON = LocalTime.of(14, 0);
 
     private Instant computeNextSlot() {
-        BufferPost latest = BufferPost.findLatestScheduledForTalks();
+        BufferPost latest = BufferPost_.repo().findLatestScheduledForTalks();
         Instant maxScheduled = latest != null ? latest.scheduledDate : null;
 
         ZonedDateTime now = ZonedDateTime.now(PARIS);
@@ -338,7 +340,7 @@ public class TalkBufferSchedulerService {
 
     @Transactional
     public void deleteBufferPost(Long id) throws Exception {
-        BufferPost bp = BufferPost.findById(id);
+        BufferPost bp = BufferPost_.repo().findById(id);
         if (bp == null) {
             throw new RuntimeException("BufferPost not found: " + id);
         }
@@ -370,9 +372,9 @@ public class TalkBufferSchedulerService {
     }
 
     public SchedulerStatus getStatus() {
-        long totalTalks = Talk.count();
-        long processedTalks = Talk.countWithBufferPost();
-        long remainingTalks = Talk.countWithoutBufferPost();
+        long totalTalks = Talk_.repo().count();
+        long processedTalks = Talk_.repo().countWithBufferPost();
+        long remainingTalks = Talk_.repo().countWithoutBufferPost();
 
         return new SchedulerStatus(isRunning, totalTalks, processedTalks, remainingTalks);
     }

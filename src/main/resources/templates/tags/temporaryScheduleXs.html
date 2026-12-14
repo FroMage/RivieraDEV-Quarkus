@@ -1,6 +1,6 @@
 <table class="tempSchedule">
 
-    {#for slot in model_TemporarySlot:findPerDay(day)}
+    {#for slot in schedule:temporarySlotsPerDay(day)}
         <tr>
             <td class="tempSchedule__time">
                 <span>{slot.startDate.format('HH:mm')}</span>

@@ -1,5 +1,18 @@
 package rest;
 
+import model.Configuration_;
+import model.Organiser_;
+import model.PreviousSpeaker_;
+import model.PricePackDate_;
+import model.PricePack_;
+import model.Slot_;
+import model.Speaker_;
+import model.Sponsor_;
+import model.TalkTheme_;
+import model.TalkType_;
+import model.Talk_;
+import model.TemporarySlot_;
+import model.Track_;
 import java.sql.Blob;
 import java.sql.SQLException;
 import java.text.ParseException;
@@ -122,22 +135,22 @@ public class Application extends ControllerWithUser<User> {
     public static class ApplicationGlobals {
     	
     	public static String promotedPage() {
-    		return Configuration.getPromotedPage();
+    		return Configuration_.repo().getPromotedPage();
     	}
     	public static boolean displayTalks() {
-    		return Configuration.displayTalks();
+    		return Configuration_.repo().displayTalks();
     	}
     	public static boolean ticketingIsOpen() {
-    		return Configuration.ticketingIsOpen();
+    		return Configuration_.repo().ticketingIsOpen();
     	}
     	public static boolean displayNewSpeakers() {
-    		return Configuration.displayNewSpeakers();
+    		return Configuration_.repo().displayNewSpeakers();
     	}
     	public static boolean cfpIsOpened() {
-    		return Configuration.cfpIsOpened();
+    		return Configuration_.repo().cfpIsOpened();
     	}
     	public static String cfpUrl() {
-    		return Configuration.getCfpUrl();
+    		return Configuration_.repo().getCfpUrl();
     	}
     }
 
@@ -163,10 +176,10 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/")
     public TemplateInstance index() {
-        String promotedPage2 = Configuration.getPromotedPage2();
+        String promotedPage2 = Configuration_.repo().getPromotedPage2();
 
-        String eventStartDateStr = Configuration.getEventStartDate();
-        String eventEndDateStr = Configuration.getEventEndDate();
+        String eventStartDateStr = Configuration_.repo().getEventStartDate();
+        String eventEndDateStr = Configuration_.repo().getEventEndDate();
         boolean displayCountdown = false;
         if (eventStartDateStr != null && eventEndDateStr != null) {
             SimpleDateFormat isoDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
@@ -181,23 +194,23 @@ public class Application extends ControllerWithUser<User> {
             }
         }
 
-        String googleMapApiKey = Configuration.getGoogleMapApiKey();
+        String googleMapApiKey = Configuration_.repo().getGoogleMapApiKey();
 
-        Sponsor.SponsorsToDisplay sponsorsToDisplay = Sponsor.getSponsorsToDisplay();
+        Sponsor.SponsorsToDisplay sponsorsToDisplay = Sponsor_.repo().getSponsorsToDisplay();
         Map<SponsorShip, List<Sponsor>> sponsors = sponsorsToDisplay.getSponsors();
         List<Sponsor> sponsorsPreviousYears = sponsorsToDisplay.getSponsorsPreviousYears();
-        List<PreviousSpeaker> speakersPreviousYears = PreviousSpeaker.findAllOrderedByLastName();
-        List<Speaker> speakersStar = Speaker.findStars();
+        List<PreviousSpeaker> speakersPreviousYears = PreviousSpeaker_.repo().findAllOrderedByLastName();
+        List<Speaker> speakersStar = Speaker_.repo().findStars();
 
         boolean lunchesAndPartySoldOut = sponsors.get(SponsorShip.Lunches) != null
                 && sponsors.get(SponsorShip.Lunches).size() > 0 && sponsors.get(SponsorShip.Party) != null
                 && sponsors.get(SponsorShip.Party).size() > 0;
 
-        boolean displayPreviousSpeakers = !Configuration.displayNewSpeakers();
+        boolean displayPreviousSpeakers = !Configuration_.repo().displayNewSpeakers();
 
-        String sponsoringLeafletUrl = Configuration.getSponsoringLeafletUrl();
+        String sponsoringLeafletUrl = Configuration_.repo().getSponsoringLeafletUrl();
         
-        String cancelledUrl = Configuration.getCancelledUrl();
+        String cancelledUrl = Configuration_.repo().getCancelledUrl();
 
         return Templates.index(promotedPage2, displayCountdown, eventStartDateStr, eventEndDateStr, googleMapApiKey,
                 displayPreviousSpeakers, sponsors, lunchesAndPartySoldOut, sponsorsPreviousYears, speakersPreviousYears,
@@ -226,13 +239,13 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/subscribe")
     public TemplateInstance subscribe() {
-        String ticketingUrl = Configuration.getTicketingUrl();
-        boolean ticketingIsOpen = Configuration.ticketingIsOpen();
-        String ticketingTrainingUrl = Configuration.getTicketingTrainingUrl();
-        boolean ticketingTrainingIsOpen = Configuration.ticketingTrainingIsOpen();
+        String ticketingUrl = Configuration_.repo().getTicketingUrl();
+        boolean ticketingIsOpen = Configuration_.repo().ticketingIsOpen();
+        String ticketingTrainingUrl = Configuration_.repo().getTicketingTrainingUrl();
+        boolean ticketingTrainingIsOpen = Configuration_.repo().ticketingTrainingIsOpen();
 
-        List<PricePack> pricePacks = PricePack.listAll();
-        List<PricePackDate> pricePackDatesList = PricePackDate.listAll();
+        List<PricePack> pricePacks = PricePack_.repo().listAll();
+        List<PricePackDate> pricePackDatesList = PricePackDate_.repo().listAll();
         PricePackDate pricePackDates = null;
         if (pricePackDatesList != null && pricePackDatesList.size() >= 1) {
             pricePackDates = pricePackDatesList.get(0);
@@ -270,26 +283,26 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/schedule")
     public TemplateInstance schedule() {
-        boolean displayFullSchedule = Configuration.displayFullSchedule();
-        boolean displayNewSpeakers = Configuration.displayNewSpeakers();
-        boolean displayTalks = Configuration.displayTalks();
+        boolean displayFullSchedule = Configuration_.repo().displayFullSchedule();
+        boolean displayNewSpeakers = Configuration_.repo().displayNewSpeakers();
+        boolean displayTalks = Configuration_.repo().displayTalks();
 
         List<Date> days = null;
         if (!displayFullSchedule) {
-            days = TemporarySlot.findDays();
+            days = TemporarySlot_.repo().findDays();
         } else {
-            days = Slot.findDays();
+            days = Slot_.repo().findDays();
         }
-        List<Track> tracks = Track.listAll();
+        List<Track> tracks = Track_.repo().listAll();
         Collections.sort(tracks);
-        List<TalkTheme> themes = TalkTheme.findUsedThemes();
-        List<TalkType> types = TalkType.findUsedTypes();
+        List<TalkTheme> themes = TalkTheme_.repo().findUsedThemes();
+        List<TalkType> types = TalkType_.repo().findUsedTypes();
         Collections.sort(types);
         Level[] levels = Level.values();
         Language[] languages = Language.values();
         Map<Date, List<Track>> tracksPerDays = new HashMap<Date, List<Track>>();
         for (Date day : days) {
-            List<Track> tracksPerDay = Talk.findTracksPerDay(day);
+            List<Track> tracksPerDay = Talk_.repo().findTracksPerDay(day);
             Collections.sort(tracksPerDay);
             tracksPerDays.put(day, tracksPerDay);
         }
@@ -299,16 +312,16 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/schedule-supersecret")
     public TemplateInstance scheduleSuperSecret() {
-        List<Date> days = (List)Slot
+        List<Date> days = (List)Slot_.repo()
                 .list("select distinct date_trunc('day', startDate) from Slot ORDER BY date_trunc('day', startDate)");
-        List<Track> tracks = Track.listAll();
-        List<TalkTheme> themes = TalkTheme.findUsedThemes();
-        List<TalkType> types = TalkType.findUsedTypes();
+        List<Track> tracks = Track_.repo().listAll();
+        List<TalkTheme> themes = TalkTheme_.repo().findUsedThemes();
+        List<TalkType> types = TalkType_.repo().findUsedTypes();
         Collections.sort(types);
         Level[] levels = Level.values();
         Map<Date, List<Track>> tracksPerDays = new HashMap<Date, List<Track>>();
         for (Date day : days) {
-            List<Track> tracksPerDay = Talk.findTracksPerDay(day);
+            List<Track> tracksPerDay = Talk_.repo().findTracksPerDay(day);
             Collections.sort(tracksPerDay);
             tracksPerDays.put(day, tracksPerDay);
         }
@@ -318,15 +331,15 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/talks")
     public TemplateInstance talks() {
-        if (!Configuration.displayTalks()) {
+        if (!Configuration_.repo().displayTalks()) {
             index();
         }
 
-        List<TalkTheme> themes = TalkTheme.findUsedThemes();
+        List<TalkTheme> themes = TalkTheme_.repo().findUsedThemes();
         Level[] levels = Level.values();
-        List<TalkType> types = TalkType.findUsedTypes();
+        List<TalkType> types = TalkType_.repo().findUsedTypes();
         Collections.sort(types);
-        List<Talk> talks = Talk.findVisibleInTalksPage();
+        List<Talk> talks = Talk_.repo().findVisibleInTalksPage();
         Collections.sort(talks);
         Language[] languages = Language.values();
         return Templates.talks(themes, levels, talks, types, languages);
@@ -334,38 +347,38 @@ public class Application extends ControllerWithUser<User> {
     
     @Path("/speakers")
     public TemplateInstance speakers() {
-        List<Speaker> speakers = Speaker.findAllOrderedByLastName();
-        List<PreviousSpeaker> speakersPreviousYears = PreviousSpeaker.findAllOrderedByLastName();
-        boolean displayPreviousSpeakers = !Configuration.displayNewSpeakers();
+        List<Speaker> speakers = Speaker_.repo().findAllOrderedByLastName();
+        List<PreviousSpeaker> speakersPreviousYears = PreviousSpeaker_.repo().findAllOrderedByLastName();
+        boolean displayPreviousSpeakers = !Configuration_.repo().displayNewSpeakers();
 
         return Templates.speakers(speakers, speakersPreviousYears, displayPreviousSpeakers);
     }
 
     @Path("/speaker")
     public TemplateInstance speaker(@RestPath Long id) {
-        Speaker speaker = Speaker.findById(id);
+        Speaker speaker = Speaker_.repo().findById(id);
         notFoundIfNull(speaker);
         return Templates.speaker(speaker);
     }
 
     @Path("/sponsor")
     public TemplateInstance sponsor(@RestPath Long id) {
-        Sponsor sponsor = Sponsor.findById(id);
+        Sponsor sponsor = Sponsor_.repo().findById(id);
         notFoundIfNull(sponsor);
         return Templates.sponsor(sponsor);
     }
 
     @Path("/session")
     public TemplateInstance talk(@RestPath Long id) {
-        Talk talk = Talk.findById(id);
+        Talk talk = Talk_.repo().findById(id);
         notFoundIfNull(talk);
-        boolean displayFullSchedule = Configuration.displayFullSchedule();
+        boolean displayFullSchedule = Configuration_.repo().displayFullSchedule();
         return Templates.talk(talk, displayFullSchedule);
     }
 
     @Path("/talk/{secret}/submit-slides")
     public TemplateInstance submitSlides(String secret) {
-        Talk talk = Talk.findBySlidesSecret(secret);
+        Talk talk = Talk_.repo().findBySlidesSecret(secret);
         notFoundIfNull(talk);
         return Templates.submitSlides(talk);
     }
@@ -373,7 +386,7 @@ public class Application extends ControllerWithUser<User> {
     @Path("/talk/{secret}/submit-slides")
     @POST
     public void submitSlidesPost(String secret, @RestForm String slidesUrl) {
-        Talk talk = Talk.findBySlidesSecret(secret);
+        Talk talk = Talk_.repo().findBySlidesSecret(secret);
         notFoundIfNull(talk);
         String url = slidesUrl == null ? "" : slidesUrl.trim();
         if (isWebUrl(url)) {
@@ -413,7 +426,7 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/becomeSponsor")
     public void becomeSponsor() {
-        String sponsoringLeafletUrl = Configuration.getSponsoringLeafletUrl();
+        String sponsoringLeafletUrl = Configuration_.repo().getSponsoringLeafletUrl();
 
         // Until becomeSponsor.html has a new design
         seeOther(sponsoringLeafletUrl);
@@ -423,7 +436,7 @@ public class Application extends ControllerWithUser<User> {
 
     @Transactional
     public Response previousSpeakerPhoto(@RestPath Long id, Request request) {
-        PreviousSpeaker speaker = PreviousSpeaker.findById(id);
+        PreviousSpeaker speaker = PreviousSpeaker_.repo().findById(id);
         notFoundIfNull(speaker);
         if (speaker.photo == null)
             seeOther("/static/images/mascotte/Ray_Cool.jpg");
@@ -453,7 +466,7 @@ public class Application extends ControllerWithUser<User> {
 
     @Transactional
 	public Response speakerPhoto(@RestPath Long id, Request request) {
-        Speaker speaker = Speaker.findById(id);
+        Speaker speaker = Speaker_.repo().findById(id);
         notFoundIfNull(speaker);
         if (speaker.photo == null)
             seeOther("/static/images/mascotte/Ray_Cool.jpg");
@@ -462,14 +475,14 @@ public class Application extends ControllerWithUser<User> {
 
     @Transactional
     public Response sponsorLogo(@RestPath Long id, Request request) {
-        Sponsor sponsor = Sponsor.findById(id);
+        Sponsor sponsor = Sponsor_.repo().findById(id);
         notFoundIfNull(sponsor);
         return binary(sponsor.logo, sponsor.lastUpdated, request);
     }
 
     @Transactional
     public Response orgaPhoto(@RestPath Long id, Request request) {
-        Organiser organiser = Organiser.findById(id);
+        Organiser organiser = Organiser_.repo().findById(id);
         notFoundIfNull(organiser);
         if (organiser.photo == null)
             seeOther("/static/images/mascotte/Ray_Badass.jpg");
@@ -478,13 +491,13 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/team")
     public TemplateInstance organisers() {
-        List<Organiser> orgas = Organiser.organisers();
+        List<Organiser> orgas = Organiser_.repo().organisers();
         return Templates.organisers(orgas);
     }
 
     @Path("/team")
     public TemplateInstance organiser(@RestPath Long id) {
-        Organiser orga = Organiser.findById(id);
+        Organiser orga = Organiser_.repo().findById(id);
         notFoundIfNull(orga);
         return Templates.organiser(orga);
     }
@@ -496,14 +509,14 @@ public class Application extends ControllerWithUser<User> {
             SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
             day = format.parse(date);
         }
-        List<Track> tracksForDay = Talk.findTracksPerDay(day);
+        List<Track> tracksForDay = Talk_.repo().findTracksPerDay(day);
         return Templates.fishMarket(tracksForDay, day);
     }
 
     @Path("/like-talk")
     @POST
     public Integer likeTalk(@RestPath Long id) {
-        Talk talk = Talk.findById(id);
+        Talk talk = Talk_.repo().findById(id);
         if (talk != null) {
             talk.like();
         }
@@ -517,7 +530,7 @@ public class Application extends ControllerWithUser<User> {
     @Path("/unlike-talk")
     @POST
     public Integer unlikeTalk(@RestPath Long id) {
-        Talk talk = Talk.findById(id);
+        Talk talk = Talk_.repo().findById(id);
         if (talk != null) {
             talk.unlike();
         }
@@ -530,37 +543,37 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/live")
     public TemplateInstance live() {
-        List<Track> tracks = Track.listAll();
+        List<Track> tracks = Track_.repo().listAll();
         Collections.sort(tracks);
         return Templates.live(tracks);
     }
 
     @Path("/live")
     public TemplateInstance liveTrack(@RestPath String track) {
-        List<Track> tracks = Track.listAll();
+        List<Track> tracks = Track_.repo().listAll();
         Collections.sort(tracks);
-        List<Talk> keynotes = Talk.findKeynotes();
+        List<Talk> keynotes = Talk_.repo().findKeynotes();
         return Templates.liveTrack(tracks, track, keynotes);
     }
 
     @Path("/live-twitter")
     public TemplateInstance liveTwitter(@RestPath String track) {
-        List<Track> tracks = Track.listAll();
+        List<Track> tracks = Track_.repo().listAll();
         Collections.sort(tracks);
-        List<Talk> keynotes = Talk.findKeynotes();
+        List<Talk> keynotes = Talk_.repo().findKeynotes();
         return Templates.liveTwitter(tracks, track, keynotes);
     }
 
     @Path("/schools")
     public TemplateInstance schools() {
         SponsorShip sponsorShip = SponsorShip.Schools;
-        List<Sponsor> sponsors = Sponsor.findByLevel(sponsorShip);
+        List<Sponsor> sponsors = Sponsor_.repo().findByLevel(sponsorShip);
         return Templates.schools(sponsorShip, sponsors);
     }
 
     @Path("/speaker-banner")
     public TemplateInstance speakerBanner(@RestPath Long id, @RestPath String language) {
-        Speaker speaker = Speaker.findById(id);
+        Speaker speaker = Speaker_.repo().findById(id);
         notFoundIfNull(speaker);
         i18n.setForCurrentRequest(language);
         return Templates.speakerBanner(speaker);
@@ -569,7 +582,7 @@ public class Application extends ControllerWithUser<User> {
     @Produces(Pdf.IMAGE_PNG)
     @Path("/speaker-banner/{id}/{language}.png")
     public Response speakerBannerImage(@RestPath Long id, @RestPath String language, Request request) {
-        Speaker speaker = Speaker.findById(id);
+        Speaker speaker = Speaker_.repo().findById(id);
         notFoundIfNull(speaker);
         BannerCache.Key key = bannerCache.key("speaker", language).add(speaker);
         // the banner lists the talks of the speaker
@@ -582,7 +595,7 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/sponsor-banner")
     public TemplateInstance sponsorBanner(@RestPath Long id, @RestPath String language) {
-        Sponsor sponsor = Sponsor.findById(id);
+        Sponsor sponsor = Sponsor_.repo().findById(id);
         notFoundIfNull(sponsor);
         i18n.setForCurrentRequest(language);
         return Templates.sponsorBanner(sponsor);
@@ -591,7 +604,7 @@ public class Application extends ControllerWithUser<User> {
     @Produces(Pdf.IMAGE_PNG)
     @Path("/sponsor-banner/{id}/{language}.png")
     public Response sponsorBannerImage(@RestPath Long id, @RestPath String language, Request request) {
-        Sponsor sponsor = Sponsor.findById(id);
+        Sponsor sponsor = Sponsor_.repo().findById(id);
         notFoundIfNull(sponsor);
         BannerCache.Key key = bannerCache.key("sponsor", language).add(sponsor);
         return bannerCache.serve(request, sponsor, language, key, () -> {
@@ -602,7 +615,7 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/talk-banner")
     public TemplateInstance talkBanner(@RestPath Long id, @RestPath String language) {
-        Talk talk = Talk.findById(id);
+        Talk talk = Talk_.repo().findById(id);
         notFoundIfNull(talk);
         i18n.setForCurrentRequest(language);
         return Templates.talkBanner(talk);
@@ -611,7 +624,7 @@ public class Application extends ControllerWithUser<User> {
     @Produces(Pdf.IMAGE_PNG)
     @Path("/talk-banner/{id}/{language}.png")
     public Response talkBannerImage(@RestPath Long id, @RestPath String language, Request request) {
-        Talk talk = Talk.findById(id);
+        Talk talk = Talk_.repo().findById(id);
         notFoundIfNull(talk);
         BannerCache.Key key = bannerCache.key("talk", language).add(talk);
         // the banner shows the speakers of the talk

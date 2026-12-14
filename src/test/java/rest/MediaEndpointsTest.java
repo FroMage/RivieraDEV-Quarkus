@@ -1,5 +1,6 @@
 package rest;
 
+import model.Banner_;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -11,8 +12,7 @@ import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
 
-import io.quarkus.hibernate.orm.panache.Panache;
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
+import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.response.Response;
@@ -32,7 +32,7 @@ public class MediaEndpointsTest {
     private static final byte[] IMAGE = TestData.png(60, 40);
 
     /** Checks that an image is served, that it is not sent again to a client that has it, and is when it changes */
-    private static <T extends PanacheEntityBase> void checkCaching(String url, Class<T> type, Object id,
+    private static <T extends ManagedEntity> void checkCaching(String url, Class<T> type, Object id,
             Consumer<T> change) throws InterruptedException {
         Response first = given().get(url);
         first.then().statusCode(200).header("Content-Type", containsString("image/png"));
@@ -45,7 +45,7 @@ public class MediaEndpointsTest {
 
         // it changes, and is sent again to the client that has the old one
         Thread.sleep(1100);
-        QuarkusTransaction.requiringNew().run(() -> change.accept(Panache.getEntityManager().find(type, id)));
+        QuarkusTransaction.requiringNew().run(() -> change.accept(Banner_.repo().getSession().find(type, id)));
         Response changed = given().header("If-Modified-Since", lastModified).get(url);
         changed.then().statusCode(200);
         assertNotEquals(lastModified, changed.header("Last-Modified"));

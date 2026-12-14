@@ -5,9 +5,8 @@ import java.sql.Blob;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import io.quarkus.hibernate.orm.panache.Panache;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotNull;
@@ -21,7 +20,7 @@ import jakarta.validation.constraints.NotNull;
  * trigger their lifecycle callbacks.
  */
 @Entity
-public class Banner extends PanacheEntity {
+public class Banner extends ManagedEntity {
 
     // exactly one of these is set, and the banner is deleted with it
     @ManyToOne
@@ -45,47 +44,18 @@ public class Banner extends PanacheEntity {
     // a large object: only the reference is loaded with the entity
     public Blob png;
 
-    public static Banner find(PanacheEntityBase owner, String language) {
-        return find(ownerField(owner) + " = ?1 and language = ?2", owner, language).firstResult();
-    }
-
-    /**
-     * Stores the image, creating the banner if needed.
-     */
-    public static void store(PanacheEntityBase owner, String language, String etag, byte[] png) {
-        Banner banner = find(owner, language);
-        if (banner == null) {
-            banner = new Banner();
-            banner.language = language;
-            if (owner instanceof Talk talk) {
-                banner.talk = talk;
-            } else if (owner instanceof Speaker speaker) {
-                banner.speaker = speaker;
-            } else if (owner instanceof Sponsor sponsor) {
-                banner.sponsor = sponsor;
-            } else {
-                throw new IllegalArgumentException("Unsupported banner owner: " + owner);
-            }
-        } else {
-            banner.deleteImage();
-        }
-        banner.etag = etag;
-        banner.png = Panache.getSession().getLobHelper().createBlob(png);
-        banner.persist();
-    }
-
     /**
      * Deletes the large object, which Hibernate does not do when we replace the Blob or delete the row.
      */
     private void deleteImage() {
         if (png != null) {
-            getEntityManager().createNativeQuery("select lo_unlink(png) from Banner where id = ?1")
+            Banner_.repo().getSession().createNativeQuery("select lo_unlink(png) from Banner where id = ?1")
                     .setParameter(1, id).getResultList();
             png = null;
         }
     }
 
-    private static String ownerField(PanacheEntityBase owner) {
+    private static String ownerField(ManagedEntity owner) {
         if (owner instanceof Talk) {
             return "talk";
         } else if (owner instanceof Speaker) {
@@ -94,5 +64,37 @@ public class Banner extends PanacheEntity {
             return "sponsor";
         }
         throw new IllegalArgumentException("Unsupported banner owner: " + owner);
+    }
+
+    public interface Repo extends ManagedRepository<Banner> {
+
+        default Banner find(ManagedEntity owner, String language) {
+            return find(ownerField(owner) + " = ?1 and language = ?2", owner, language).firstResult();
+        }
+
+        /**
+         * Stores the image, creating the banner if needed.
+         */
+        default void store(ManagedEntity owner, String language, String etag, byte[] png) {
+            Banner banner = find(owner, language);
+            if (banner == null) {
+                banner = new Banner();
+                banner.language = language;
+                if (owner instanceof Talk talk) {
+                    banner.talk = talk;
+                } else if (owner instanceof Speaker speaker) {
+                    banner.speaker = speaker;
+                } else if (owner instanceof Sponsor sponsor) {
+                    banner.sponsor = sponsor;
+                } else {
+                    throw new IllegalArgumentException("Unsupported banner owner: " + owner);
+                }
+            } else {
+                banner.deleteImage();
+            }
+            banner.etag = etag;
+            banner.png = getSession().getLobHelper().createBlob(png);
+            banner.persist();
+        }
     }
 }

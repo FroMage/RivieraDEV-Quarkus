@@ -2,7 +2,8 @@ package model;
 
 import java.util.List;
 import io.quarkus.arc.Arc;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
 import io.quarkus.logging.Log;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToOne;
@@ -18,7 +19,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 @Entity
-public class BufferPost extends PanacheEntity {
+public class BufferPost extends ManagedEntity {
 
     @OneToOne
     public Talk talk;
@@ -55,19 +56,22 @@ public class BufferPost extends PanacheEntity {
         }
     }
 
-    public static List<BufferPost> findForTalks() {
-        return list("talk IS NOT NULL");
-    }
+    public interface Repo extends ManagedRepository<BufferPost> {
 
-    public static List<BufferPost> findForSponsors() {
-        return list("sponsor IS NOT NULL");
-    }
+        default List<BufferPost> findForTalks() {
+            return list("talk IS NOT NULL");
+        }
 
-    public static BufferPost findLatestScheduledForTalks() {
-        return find("talk IS NOT NULL AND scheduledDate IS NOT NULL ORDER BY scheduledDate DESC").firstResult();
-    }
+        default List<BufferPost> findForSponsors() {
+            return list("sponsor IS NOT NULL");
+        }
 
-    public static BufferPost findLatestScheduledForSponsors() {
-        return find("sponsor IS NOT NULL AND scheduledDate IS NOT NULL ORDER BY scheduledDate DESC").firstResult();
+        default BufferPost findLatestScheduledForTalks() {
+            return find("talk IS NOT NULL AND scheduledDate IS NOT NULL ORDER BY scheduledDate DESC").firstResult();
+        }
+
+        default BufferPost findLatestScheduledForSponsors() {
+            return find("sponsor IS NOT NULL AND scheduledDate IS NOT NULL ORDER BY scheduledDate DESC").firstResult();
+        }
     }
 }

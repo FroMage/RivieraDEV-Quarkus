@@ -1,5 +1,7 @@
 package services;
 
+import model.BufferPost_;
+import model.Sponsor_;
 import graphql.buffer.Account;
 import graphql.buffer.BufferClient;
 import graphql.buffer.Channel;
@@ -119,7 +121,7 @@ public class SponsorBufferSchedulerService {
             return;
         }
 
-        Sponsor sponsor = Sponsor.findNextWithoutBufferPost();
+        Sponsor sponsor = Sponsor_.repo().findNextWithoutBufferPost();
 
         if (sponsor == null) {
             Log.info("No more sponsors to process, stopping scheduler");
@@ -221,7 +223,7 @@ public class SponsorBufferSchedulerService {
     private static final LocalTime MIDDAY = LocalTime.of(12, 0);
 
     private Instant computeNextSlot() {
-        BufferPost latest = BufferPost.findLatestScheduledForSponsors();
+        BufferPost latest = BufferPost_.repo().findLatestScheduledForSponsors();
         Instant maxScheduled = latest != null ? latest.scheduledDate : null;
 
         ZonedDateTime now = ZonedDateTime.now(PARIS);
@@ -286,9 +288,9 @@ public class SponsorBufferSchedulerService {
     }
 
     public SchedulerStatus getStatus() {
-        long totalSponsors = Sponsor.countForBuffer();
-        long processedSponsors = Sponsor.countWithBufferPost();
-        long remainingSponsors = Sponsor.countWithoutBufferPost();
+        long totalSponsors = Sponsor_.repo().countForBuffer();
+        long processedSponsors = Sponsor_.repo().countWithBufferPost();
+        long remainingSponsors = Sponsor_.repo().countWithoutBufferPost();
 
         return new SchedulerStatus(isRunning, totalSponsors, processedSponsors, remainingSponsors);
     }

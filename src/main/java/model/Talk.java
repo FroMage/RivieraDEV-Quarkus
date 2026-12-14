@@ -14,11 +14,12 @@ import org.hibernate.validator.constraints.Length;
 
 import io.quarkiverse.renarde.util.I18N;
 import io.quarkus.arc.Arc;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
 import jakarta.validation.constraints.NotNull;
 
 @Entity
-public class Talk extends PanacheEntity implements Comparable<Talk> {
+public class Talk extends ManagedEntity implements Comparable<Talk> {
 
 	@ManyToOne
 	public Slot slot;
@@ -97,7 +98,7 @@ public class Talk extends PanacheEntity implements Comparable<Talk> {
 	}
 
     public String getFeedbackUrl() {
-    	return Configuration.getFeedbackUrl(id);
+    	return Configuration_.repo().getFeedbackUrl(id);
     }
 
 	public String getTitle() {
@@ -144,7 +145,6 @@ public class Talk extends PanacheEntity implements Comparable<Talk> {
 		return displayedDescription;
 	}
 
-
 	@Override
 	public String toString() {
 		return (slot != null ? slot : "no slot") 
@@ -154,16 +154,8 @@ public class Talk extends PanacheEntity implements Comparable<Talk> {
 				+ (speakers.size() > 0 ? " (" + speakers.stream().map(f -> f.toString()).collect(Collectors.joining(", ")) + ")" : "");
 	}
 
-	public static List<Track> findTracksPerDay(Date day) {
-		return (List)list("SELECT DISTINCT talk.track FROM Talk talk LEFT JOIN talk.slot AS slot WHERE date_trunc('day', slot.startDate) = ?1", day);
-	}
-
 	public int compareTo(Talk other){
 		return this.getTitle().compareTo(other.getTitle());
-	}
-
-	public static List<Talk> findKeynotes() {
-		return list("track IS NULL AND isBreak = ?1 AND isHiddenInTalksPage = false", BreakType.NotABreak);
 	}
 
 	public void like(){
@@ -182,37 +174,48 @@ public class Talk extends PanacheEntity implements Comparable<Talk> {
 		}
 	}
 
-	public static Talk findBySlidesSecret(String slidesSecret) {
-		return find("slidesSecret", slidesSecret).firstResult();
-	}
+    public interface Repo extends ManagedRepository<Talk> {
 
-	public static Talk findByImportId(String importId) {
-		return find("importId", importId).firstResult();
-	}
+    	default List<Track> findTracksPerDay(Date day) {
+    		return (List)list("SELECT DISTINCT talk.track FROM Talk talk LEFT JOIN talk.slot AS slot WHERE date_trunc('day', slot.startDate) = ?1", day);
+    	}
 
-	public static List<Talk> findVisibleInTalksPage() {
-		return list("isHiddenInTalksPage = false");
-	}
+    	default List<Talk> findKeynotes() {
+    		return list("track IS NULL AND isBreak = ?1 AND isHiddenInTalksPage = false", BreakType.NotABreak);
+    	}
 
-	/** All talks which are not breaks. */
-	public static List<Talk> findNotBreaks() {
-		return list("isBreak = ?1", BreakType.NotABreak);
-	}
+    	default Talk findBySlidesSecret(String slidesSecret) {
+    		return find("slidesSecret", slidesSecret).firstResult();
+    	}
 
-	public static List<Talk> findNotBreaksWithoutSlides() {
-		return list("isBreak = ?1 AND slidesUrl IS NULL", BreakType.NotABreak);
-	}
+    	default Talk findByImportId(String importId) {
+    		return find("importId", importId).firstResult();
+    	}
 
-	/** Next talk not yet scheduled on Buffer. */
-	public static Talk findNextWithoutBufferPost() {
-		return find("bufferPost IS NULL ORDER BY id").firstResult();
-	}
+    	default List<Talk> findVisibleInTalksPage() {
+    		return list("isHiddenInTalksPage = false");
+    	}
 
-	public static long countWithBufferPost() {
-		return count("bufferPost IS NOT NULL");
-	}
+    	/** All talks which are not breaks. */
+    	default List<Talk> findNotBreaks() {
+    		return list("isBreak = ?1", BreakType.NotABreak);
+    	}
 
-	public static long countWithoutBufferPost() {
-		return count("bufferPost IS NULL");
-	}
+    	default List<Talk> findNotBreaksWithoutSlides() {
+    		return list("isBreak = ?1 AND slidesUrl IS NULL", BreakType.NotABreak);
+    	}
+
+    	/** Next talk not yet scheduled on Buffer. */
+    	default Talk findNextWithoutBufferPost() {
+    		return find("bufferPost IS NULL ORDER BY id").firstResult();
+    	}
+
+    	default long countWithBufferPost() {
+    		return count("bufferPost IS NOT NULL");
+    	}
+
+    	default long countWithoutBufferPost() {
+    		return count("bufferPost IS NULL");
+    	}
+    }
 }

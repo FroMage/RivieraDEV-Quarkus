@@ -7,10 +7,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotBlank;
 
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
 
 @Entity
-public class Track extends PanacheEntity implements Comparable<Track>{
+public class Track extends ManagedEntity implements Comparable<Track>{
 	@NotBlank
 	public String title;
 	
@@ -31,4 +32,7 @@ public class Track extends PanacheEntity implements Comparable<Track>{
 		//return position.compareTo(other.position);
 		return position - other.position;
 	}
+
+    public interface Repo extends ManagedRepository<Track> {
+    }
 }

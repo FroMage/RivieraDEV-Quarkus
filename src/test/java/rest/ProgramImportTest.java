@@ -1,5 +1,8 @@
 package rest;
 
+import model.Speaker_;
+import model.TalkTheme_;
+import model.Talk_;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -111,7 +114,7 @@ public class ProgramImportTest {
 
     private static Talk talk(String title) {
         return QuarkusTransaction.requiringNew().call(() -> {
-            Talk talk = Talk.find("titleEN", title).firstResult();
+            Talk talk = Talk_.repo().find("titleEN", title).firstResult();
             if (talk != null) {
                 // load what we assert on
                 talk.speakers.size();
@@ -127,7 +130,7 @@ public class ProgramImportTest {
     }
 
     private static long count(String entity, String field, String value) {
-        return QuarkusTransaction.requiringNew().call(() -> (long) Talk.getEntityManager()
+        return QuarkusTransaction.requiringNew().call(() -> (long) Talk_.repo().getSession()
                 .createQuery("select count(*) from " + entity + " where " + field + " = ?1").setParameter(1, value)
                 .getSingleResult());
     }
@@ -162,8 +165,8 @@ public class ProgramImportTest {
         assertEquals(1, count("TalkTheme", "theme", program.themeB));
         assertEquals(1, count("TalkType", "typeEN", program.conference));
         assertEquals(1, count("TalkType", "typeEN", program.workshop));
-        TalkTheme themeA = QuarkusTransaction.requiringNew().call(() -> TalkTheme.find("theme", program.themeA).firstResult());
-        TalkTheme themeB = QuarkusTransaction.requiringNew().call(() -> TalkTheme.find("theme", program.themeB).firstResult());
+        TalkTheme themeA = QuarkusTransaction.requiringNew().call(() -> TalkTheme_.repo().find("theme", program.themeA).firstResult());
+        TalkTheme themeB = QuarkusTransaction.requiringNew().call(() -> TalkTheme_.repo().find("theme", program.themeB).firstResult());
         assertNotEquals(themeA.color, themeB.color, "New themes get different colours");
     }
 
@@ -173,7 +176,7 @@ public class ProgramImportTest {
 
         // Jane speaks in both talks, and is only created once
         assertEquals(1, count("Speaker", "email", program.janeEmail));
-        Speaker jane = QuarkusTransaction.requiringNew().call(() -> Speaker.find("email", program.janeEmail).firstResult());
+        Speaker jane = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().find("email", program.janeEmail).firstResult());
         assertEquals("Jane", jane.firstName);
         // everything after the first space is the last name
         assertEquals("van Doe", jane.lastName);
@@ -189,7 +192,7 @@ public class ProgramImportTest {
         assertTrue(b.speakers.stream().anyMatch(s -> s.id.equals(jane.id)));
 
         // a single name is the last name, and a missing bio is a placeholder
-        Speaker cher = QuarkusTransaction.requiringNew().call(() -> Speaker.find("email", program.cherEmail).firstResult());
+        Speaker cher = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().find("email", program.cherEmail).firstResult());
         assertNull(cher.firstName);
         assertEquals("Cher", cher.lastName);
         assertEquals("To be added", cher.biography);
@@ -199,7 +202,7 @@ public class ProgramImportTest {
     @Test
     public void importScalesThePictureOfTheSpeakers() throws IOException {
         Program program = importProgram();
-        Speaker jane = QuarkusTransaction.requiringNew().call(() -> Speaker.find("email", program.janeEmail).firstResult());
+        Speaker jane = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().find("email", program.janeEmail).firstResult());
 
         byte[] photo = given().get("/Application/speakerPhoto/" + jane.id).then().statusCode(200)
                 .header("Content-Type", org.hamcrest.Matchers.containsString("image/jpeg"))
@@ -209,7 +212,7 @@ public class ProgramImportTest {
         assertEquals(300, image.getHeight());
 
         // there was no picture for the other one: it gets the default one
-        Speaker cher = QuarkusTransaction.requiringNew().call(() -> Speaker.find("email", program.cherEmail).firstResult());
+        Speaker cher = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().find("email", program.cherEmail).firstResult());
         given().redirects().follow(false).get("/Application/speakerPhoto/" + cher.id).then().statusCode(303);
     }
 
@@ -220,7 +223,7 @@ public class ProgramImportTest {
         assertEquals(303, response.statusCode());
         // the rest is imported
         assertNotNull(talk(program.titleA));
-        Speaker jane = QuarkusTransaction.requiringNew().call(() -> Speaker.find("email", program.janeEmail).firstResult());
+        Speaker jane = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().find("email", program.janeEmail).firstResult());
         assertNotNull(jane);
         assertNull(jane.photo);
     }
@@ -261,9 +264,9 @@ public class ProgramImportTest {
 
     @Test
     public void invalidProgramImportsNothing() throws IOException {
-        long talks = QuarkusTransaction.requiringNew().call(() -> Talk.count());
+        long talks = QuarkusTransaction.requiringNew().call(() -> Talk_.repo().count());
         Response response = upload("this is not json");
         assertEquals(303, response.statusCode());
-        assertEquals(talks, (long) QuarkusTransaction.requiringNew().call(() -> Talk.count()));
+        assertEquals(talks, (long) QuarkusTransaction.requiringNew().call(() -> Talk_.repo().count()));
     }
 }

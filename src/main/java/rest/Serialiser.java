@@ -1,5 +1,18 @@
 package rest;
 
+import model.Configuration_;
+import model.Organiser_;
+import model.PreviousSpeaker_;
+import model.PricePackDate_;
+import model.PricePack_;
+import model.Slot_;
+import model.Speaker_;
+import model.Sponsor_;
+import model.TalkTheme_;
+import model.TalkType_;
+import model.Talk_;
+import model.TemporarySlot_;
+import model.Track_;
 import io.quarkiverse.renarde.Controller;
 import io.quarkiverse.renarde.transporter.DatabaseTransporter;
 import jakarta.transaction.Transactional;
@@ -38,18 +51,18 @@ public class Serialiser extends Controller {
 			return value;
 		}, 
 				// FIXME: this could be better, somehow
-				Configuration.listAll(),
-				Organiser.listAll(),
-				PreviousSpeaker.listAll(),
-				PricePack.listAll(),
-				PricePackDate.listAll(),
-				Slot.listAll(),
-				Speaker.listAll(), 
-				Sponsor.listAll(),
-				Talk.listAll(),
-				TalkTheme.listAll(),
-				TalkType.listAll(),
-				TemporarySlot.listAll(),
-				Track.listAll());
+				Configuration_.repo().listAll(),
+				Organiser_.repo().listAll(),
+				PreviousSpeaker_.repo().listAll(),
+				PricePack_.repo().listAll(),
+				PricePackDate_.repo().listAll(),
+				Slot_.repo().listAll(),
+				Speaker_.repo().listAll(), 
+				Sponsor_.repo().listAll(),
+				Talk_.repo().listAll(),
+				TalkTheme_.repo().listAll(),
+				TalkType_.repo().listAll(),
+				TemporarySlot_.repo().listAll(),
+				Track_.repo().listAll());
 	}
 }

@@ -3,7 +3,7 @@
     <col class="tempSchedule__col--time">
     <col class="tempSchedule__col">
 
-    {#for slot in model_TemporarySlot:findPerDay(day)}
+    {#for slot in schedule:temporarySlotsPerDay(day)}
         <tr>
             <th class="tempSchedule__time" scope="row">
                 <span>{slot.startDate.format('HH:mm')}</span>

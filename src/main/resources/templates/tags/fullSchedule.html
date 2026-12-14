@@ -7,7 +7,7 @@
         <col class="fullSchedule__col--{tracks.size()}tracks">
     {/for}
     
-    {#for slot in model_Slot:findMultiPerDay(day)}
+    {#for slot in schedule:multiSlotsPerDay(day)}
     <tr>
         <th class="fullSchedule__time" scope="row">
             <span>{slot.startDate.format('HH:mm')}</span>

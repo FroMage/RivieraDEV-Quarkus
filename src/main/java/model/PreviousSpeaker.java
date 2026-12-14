@@ -10,10 +10,11 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
 
 @Entity
-public class PreviousSpeaker extends PanacheEntity implements Comparable<PreviousSpeaker> {
+public class PreviousSpeaker extends ManagedEntity implements Comparable<PreviousSpeaker> {
 
 	@NotBlank
 	public String firstName;
@@ -47,7 +48,10 @@ public class PreviousSpeaker extends PanacheEntity implements Comparable<Previou
 		return toString().compareTo(o.toString());
 	}
 
-	public static List<PreviousSpeaker> findAllOrderedByLastName() {
-		return list("ORDER BY lastName, firstName");
-	}
+    public interface Repo extends ManagedRepository<PreviousSpeaker> {
+
+    	default List<PreviousSpeaker> findAllOrderedByLastName() {
+    		return list("ORDER BY lastName, firstName");
+    	}
+    }
 }

@@ -13,12 +13,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
 import io.quarkus.qute.TemplateData;
 
 @TemplateData
 @Entity
-public class Slot extends PanacheEntity implements Comparable<Slot> {
+public class Slot extends ManagedEntity implements Comparable<Slot> {
 
     @Field("startDate")
 	@NotNull
@@ -48,46 +49,6 @@ public class Slot extends PanacheEntity implements Comparable<Slot> {
         return strbuf.toString();
     }
 
-    public static List<Slot> findPerDay(Date day) {
-        List<Slot> slots = list("date_trunc('day', startDate) = ?1 ORDER BY startDate, endDate", day);
-        // En cas de slots déjà contenu dans 1 slots, ne renvoyer que le plus grand ?
-        return slots;
-    }
-
-    /**
-     * Permet de récupéer pour un jour, tous les slots avec des slots 'multi-slots'.
-     * (Exemple : un slot de 50 min contient 2 slots de 25 min, seul le slot de 50
-     * sera retourné)
-     */
-    public static List<Slot> findMultiPerDay(Date day) {
-        List<Slot> slots = list("date_trunc('day', startDate) = ?1 ORDER BY startDate, endDate", day);
-        Map<Date, Slot> multiSlots = new HashMap();
-        NEXT: for (Slot slot : slots) {
-            Slot existingSlot = multiSlots.get(slot.startDate);
-            if (existingSlot != null) {
-                // Compare each EndDate
-                if (existingSlot.endDate.compareTo(slot.endDate) < 0) {
-                    multiSlots.put(slot.startDate, slot);
-                }
-            } else {
-                // if we find a new slot who starts after accepted slots (due to ORDER BY above)
-                // and ends before or at
-                // an accepted slot, it must be a smaller contained slot so we skip it
-                for (Slot acceptedSlot : multiSlots.values()) {
-                    if (slot.endDate.compareTo(acceptedSlot.endDate) <= 0)
-                        continue NEXT;
-                }
-                multiSlots.put(slot.startDate, slot);
-            }
-        }
-        List<Slot> result = new ArrayList(multiSlots.values());
-
-        // Sorting
-        Collections.sort(result);
-
-        return result;
-    }
-
     /**
      * Retourne le talk du Slot pour la track
      */
@@ -107,7 +68,7 @@ public class Slot extends PanacheEntity implements Comparable<Slot> {
     public List<Talk> getTalksPerTrack(Track track) {
         // Récupérer tous les talks pour la track qui contient dans ce Slot et les slots
         // contenus
-        List<Slot> slots = list("?1 <= startDate AND endDate <= ?2", this.startDate, this.endDate);
+        List<Slot> slots = Slot_.repo().list("?1 <= startDate AND endDate <= ?2", this.startDate, this.endDate);
 
         List<Talk> talks = new ArrayList<Talk>();
         for (Slot slot : slots) {
@@ -131,7 +92,7 @@ public class Slot extends PanacheEntity implements Comparable<Slot> {
             // Snorkeling Session)
             // (Car un grand slot peut avoir un seul talk mais il peut y avoir en parallèle
             // des slots plus petits avec des talks)
-            List<Slot> slots = list("?1 <= startDate AND endDate <= ?2", this.startDate, this.endDate);
+            List<Slot> slots = Slot_.repo().list("?1 <= startDate AND endDate <= ?2", this.startDate, this.endDate);
             if (slots.size() > 1) {
                 // Il y a au moins un autre slot en parralèle
                 return null;
@@ -151,8 +112,51 @@ public class Slot extends PanacheEntity implements Comparable<Slot> {
 		return ret;
 	}
 
-    /** All distinct days having at least one slot, in chronological order. */
-    public static List<Date> findDays() {
-        return (List) list("select distinct date_trunc('day', startDate) from Slot ORDER BY date_trunc('day', startDate)");
+    public interface Repo extends ManagedRepository<Slot> {
+
+        default List<Slot> findPerDay(Date day) {
+            List<Slot> slots = list("date_trunc('day', startDate) = ?1 ORDER BY startDate, endDate", day);
+            // En cas de slots déjà contenu dans 1 slots, ne renvoyer que le plus grand ?
+            return slots;
+        }
+
+        /**
+         * Permet de récupéer pour un jour, tous les slots avec des slots 'multi-slots'.
+         * (Exemple : un slot de 50 min contient 2 slots de 25 min, seul le slot de 50
+         * sera retourné)
+         */
+        default List<Slot> findMultiPerDay(Date day) {
+            List<Slot> slots = list("date_trunc('day', startDate) = ?1 ORDER BY startDate, endDate", day);
+            Map<Date, Slot> multiSlots = new HashMap();
+            NEXT: for (Slot slot : slots) {
+                Slot existingSlot = multiSlots.get(slot.startDate);
+                if (existingSlot != null) {
+                    // Compare each EndDate
+                    if (existingSlot.endDate.compareTo(slot.endDate) < 0) {
+                        multiSlots.put(slot.startDate, slot);
+                    }
+                } else {
+                    // if we find a new slot who starts after accepted slots (due to ORDER BY above)
+                    // and ends before or at
+                    // an accepted slot, it must be a smaller contained slot so we skip it
+                    for (Slot acceptedSlot : multiSlots.values()) {
+                        if (slot.endDate.compareTo(acceptedSlot.endDate) <= 0)
+                            continue NEXT;
+                    }
+                    multiSlots.put(slot.startDate, slot);
+                }
+            }
+            List<Slot> result = new ArrayList(multiSlots.values());
+    
+            // Sorting
+            Collections.sort(result);
+    
+            return result;
+        }
+
+        /** All distinct days having at least one slot, in chronological order. */
+        default List<Date> findDays() {
+            return (List) list("select distinct date_trunc('day', startDate) from Slot ORDER BY date_trunc('day', startDate)");
+        }
     }
 }

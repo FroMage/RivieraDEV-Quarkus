@@ -5,13 +5,14 @@ import java.util.List;
 
 import io.quarkiverse.renarde.util.I18N;
 import io.quarkus.arc.Arc;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotBlank;
 
 @Entity
-public class TalkType extends PanacheEntity implements Comparable<TalkType>{
+public class TalkType extends ManagedEntity implements Comparable<TalkType>{
 	
 	@NotBlank
 	public String typeEN;
@@ -37,11 +38,14 @@ public class TalkType extends PanacheEntity implements Comparable<TalkType>{
 		return typeEN.compareTo(other.typeEN);
 	}
 
-	public static List<TalkType> findUsedTypes() {
-		return list("SELECT DISTINCT talk.type FROM Talk talk");
-	}
+    public interface Repo extends ManagedRepository<TalkType> {
 
-	public static TalkType findByTypeEN(String typeEN) {
-		return find("typeEN", typeEN).firstResult();
-	}
+    	default List<TalkType> findUsedTypes() {
+    		return list("SELECT DISTINCT talk.type FROM Talk talk");
+    	}
+
+    	default TalkType findByTypeEN(String typeEN) {
+    		return find("typeEN", typeEN).firstResult();
+    	}
+    }
 }
