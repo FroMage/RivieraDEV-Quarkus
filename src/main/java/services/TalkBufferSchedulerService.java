@@ -13,7 +13,7 @@ import io.smallrye.graphql.client.dynamic.api.DynamicGraphQLClient;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.control.ActivateRequestContext;
 import jakarta.inject.Inject;
-import jakarta.json.JsonObject;
+import tools.jackson.databind.JsonNode;
 import jakarta.transaction.Transactional;
 import model.BufferPost;
 import model.Talk;
@@ -285,16 +285,16 @@ public class TalkBufferSchedulerService {
                     + response.getErrors().stream().map(e -> e.getMessage()).collect(Collectors.joining(", ")));
         }
 
-        JsonObject data = response.getData();
-        JsonObject createPost = data.getJsonObject("createPost");
-        String typename = createPost.getString("__typename");
+        JsonNode data = response.getData();
+        JsonNode createPost = data.path("createPost");
+        String typename = createPost.path("__typename").asString();
 
         if ("PostActionSuccess".equals(typename)) {
-            String postId = createPost.getJsonObject("post").getString("id");
+            String postId = createPost.path("post").path("id").asString();
             Log.infof("Scheduled Buffer post %s for talk #%d on channel %s", postId, talkId, channelId);
             return postId;
         } else {
-            String message = createPost.getString("message", "Unknown error");
+            String message = createPost.path("message").asString("Unknown error");
             throw new RuntimeException("Buffer API error (" + typename + "): " + message);
         }
     }
@@ -323,12 +323,12 @@ public class TalkBufferSchedulerService {
                             response.getErrors().stream().map(e -> e.getMessage()).collect(Collectors.joining(", ")));
                     continue;
                 }
-                JsonObject result = response.getData().getJsonObject("deletePost");
-                String typename = result.getString("__typename");
+                JsonNode result = response.getData().path("deletePost");
+                String typename = result.path("__typename").asString();
                 if ("DeletePostSuccess".equals(typename)) {
                     Log.infof("Deleted Buffer post %s", postId);
                 } else {
-                    Log.warnf("Failed to delete Buffer post %s: %s", postId, result.getString("message", "Unknown error"));
+                    Log.warnf("Failed to delete Buffer post %s: %s", postId, result.path("message").asString("Unknown error"));
                 }
             } catch (Exception e) {
                 Log.warnf(e, "Error deleting Buffer post %s", postId);

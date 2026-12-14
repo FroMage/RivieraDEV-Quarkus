@@ -13,7 +13,7 @@ import io.smallrye.graphql.client.dynamic.api.DynamicGraphQLClient;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.control.ActivateRequestContext;
 import jakarta.inject.Inject;
-import jakarta.json.JsonObject;
+import tools.jackson.databind.JsonNode;
 import jakarta.transaction.Transactional;
 import model.BufferPost;
 import model.Sponsor;
@@ -258,16 +258,16 @@ public class SponsorBufferSchedulerService {
                     + response.getErrors().stream().map(e -> e.getMessage()).collect(Collectors.joining(", ")));
         }
 
-        JsonObject data = response.getData();
-        JsonObject createPost = data.getJsonObject("createPost");
-        String typename = createPost.getString("__typename");
+        JsonNode data = response.getData();
+        JsonNode createPost = data.path("createPost");
+        String typename = createPost.path("__typename").asString();
 
         if ("PostActionSuccess".equals(typename)) {
-            String postId = createPost.getJsonObject("post").getString("id");
+            String postId = createPost.path("post").path("id").asString();
             Log.infof("Scheduled Buffer post %s for sponsor #%d on channel %s", postId, sponsorId, channelId);
             return postId;
         } else {
-            String message = createPost.getString("message", "Unknown error");
+            String message = createPost.path("message").asString("Unknown error");
             throw new RuntimeException("Buffer API error (" + typename + "): " + message);
         }
     }
