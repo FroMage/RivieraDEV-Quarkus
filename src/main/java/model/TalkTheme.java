@@ -11,6 +11,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import java.util.Optional;
+import jakarta.data.repository.First;
+import jakarta.data.repository.Find;
 
 @Entity
 public class TalkTheme extends ManagedEntity implements Comparable<TalkTheme>{
@@ -44,8 +47,7 @@ public class TalkTheme extends ManagedEntity implements Comparable<TalkTheme>{
     		return list("SELECT DISTINCT talk.theme FROM Talk talk");
     	}
 
-    	default TalkTheme findByTheme(String theme) {
-    		return find("theme", theme).firstResult();
-    	}
+    	@Find @First
+    	Optional<TalkTheme> findByTheme(String theme);
     }
 }

@@ -8,6 +8,9 @@ import io.quarkiverse.renarde.security.RenardeUserWithPassword;
 import io.quarkus.elytron.security.common.BcryptUtil;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import java.util.Optional;
+import jakarta.data.repository.First;
+import jakarta.data.repository.Find;
 import jakarta.persistence.Entity;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -71,8 +74,7 @@ public class User extends ManagedEntity implements RenardeUserWithPassword {
 
     public interface Repo extends ManagedRepository<User> {
 
-    	default User findByUsername(String userName) {
-    		return find("userName", userName).firstResult();
-    	}
+    	@Find @First
+    	Optional<User> findByUsername(String userName);
     }
 }

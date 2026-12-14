@@ -13,6 +13,10 @@ import org.hibernate.validator.constraints.URL;
 
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.data.repository.Query;
+import java.util.Optional;
+import jakarta.data.repository.First;
+import jakarta.data.repository.Find;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.PrePersist;
@@ -81,20 +85,16 @@ public class Speaker extends ManagedEntity implements Comparable<Speaker> {
 
     public interface Repo extends ManagedRepository<Speaker> {
 
-    	default List<Speaker> findAllOrderedByLastName() {
-    		return list("ORDER BY lastName, firstName");
-    	}
+    	@Query("order by lastName, firstName")
+    	List<Speaker> findAllOrderedByLastName();
 
-    	default List<Speaker> findAllOrderedByFirstName() {
-    		return list("ORDER BY firstName, lastName");
-    	}
+    	@Query("order by firstName, lastName")
+    	List<Speaker> findAllOrderedByFirstName();
 
-    	default List<Speaker> findStars() {
-    		return list("star = true ORDER BY lastName, firstName");
-    	}
+    	@Query("where star = true order by lastName, firstName")
+    	List<Speaker> findStars();
 
-    	default Speaker findByEmail(String email) {
-    		return find("email", email).firstResult();
-    	}
+    	@Find @First
+    	Optional<Speaker> findByEmail(String email);
     }
 }

@@ -11,7 +11,7 @@ public class UserProvider implements RenardeUserProvider {
 
 	@Override
 	public RenardeUser findUser(String tenantId, String authId) {
-		return User_.repo().findByUsername(authId);
+		return User_.repo().findByUsername(authId).orElse(null);
 	}
 
 }

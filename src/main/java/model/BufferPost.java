@@ -4,6 +4,9 @@ import java.util.List;
 import io.quarkus.arc.Arc;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import java.util.Optional;
+import jakarta.data.repository.First;
+import jakarta.data.repository.Query;
 import io.quarkus.logging.Log;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToOne;
@@ -58,20 +61,18 @@ public class BufferPost extends ManagedEntity {
 
     public interface Repo extends ManagedRepository<BufferPost> {
 
-        default List<BufferPost> findForTalks() {
-            return list("talk IS NOT NULL");
-        }
+        @Query("where talk is not null")
+        List<BufferPost> findForTalks();
 
-        default List<BufferPost> findForSponsors() {
-            return list("sponsor IS NOT NULL");
-        }
+        @Query("where sponsor is not null")
+        List<BufferPost> findForSponsors();
 
-        default BufferPost findLatestScheduledForTalks() {
-            return find("talk IS NOT NULL AND scheduledDate IS NOT NULL ORDER BY scheduledDate DESC").firstResult();
-        }
+        @Query("where talk is not null and scheduledDate is not null order by scheduledDate desc")
+        @First
+        Optional<BufferPost> findLatestScheduledForTalks();
 
-        default BufferPost findLatestScheduledForSponsors() {
-            return find("sponsor IS NOT NULL AND scheduledDate IS NOT NULL ORDER BY scheduledDate DESC").firstResult();
-        }
+        @Query("where sponsor is not null and scheduledDate is not null order by scheduledDate desc")
+        @First
+        Optional<BufferPost> findLatestScheduledForSponsors();
     }
 }

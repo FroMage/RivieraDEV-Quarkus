@@ -173,7 +173,7 @@ public class Admin extends Controller {
                 for (String jsonCategory : jsonTalk.categories) {
                     Log.infof(" Category %s", jsonCategory);
 
-                    TalkTheme talkTheme = TalkTheme_.repo().findByTheme(jsonCategory);
+                    TalkTheme talkTheme = TalkTheme_.repo().findByTheme(jsonCategory).orElse(null);
                     if (talkTheme == null) {
                         talkTheme = new TalkTheme();
                         talkTheme.theme = jsonCategory;
@@ -188,7 +188,7 @@ public class Admin extends Controller {
                 Log.infof("Importing %s formats", jsonTalk.formats.size());
                 for (String jsonFormat : jsonTalk.formats) {
                     Log.infof(" Format %s", jsonFormat);
-                    TalkType talkType = TalkType_.repo().findByTypeEN(jsonFormat);
+                    TalkType talkType = TalkType_.repo().findByTypeEN(jsonFormat).orElse(null);
                     if (talkType == null) {
                         talkType = new TalkType();
                         talkType.typeEN = jsonFormat;
@@ -201,7 +201,7 @@ public class Admin extends Controller {
                 Log.infof("Importing %s speakers", jsonTalk.speakers.size());
                 for (JsonSpeaker jsonSpeaker : jsonTalk.speakers) {
                     Log.infof(" Speaker %s, bio: %s", jsonSpeaker.name, jsonSpeaker.bio);
-                    Speaker speaker = Speaker_.repo().findByEmail(jsonSpeaker.email);
+                    Speaker speaker = Speaker_.repo().findByEmail(jsonSpeaker.email).orElse(null);
                     if (speaker == null) {
 
                         speaker = new Speaker();
@@ -270,7 +270,7 @@ public class Admin extends Controller {
             Log.infof("Importing %s talks", program.proposals.size());
             for (JsonTalk jsonTalk : program.proposals) {
                 Log.infof(" Talk %s", jsonTalk.id);
-                Talk talk = Talk_.repo().findByImportId(jsonTalk.id);
+                Talk talk = Talk_.repo().findByImportId(jsonTalk.id).orElse(null);
                 if (talk == null) {
                     talk = new Talk();
                     talk.descriptionEN = jsonTalk.abstractField;

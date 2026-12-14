@@ -16,6 +16,10 @@ import io.quarkiverse.renarde.util.I18N;
 import io.quarkus.arc.Arc;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.data.repository.Query;
+import java.util.Optional;
+import jakarta.data.repository.First;
+import jakarta.data.repository.Find;
 import jakarta.validation.constraints.NotNull;
 
 @Entity
@@ -184,17 +188,14 @@ public class Talk extends ManagedEntity implements Comparable<Talk> {
     		return list("track IS NULL AND isBreak = ?1 AND isHiddenInTalksPage = false", BreakType.NotABreak);
     	}
 
-    	default Talk findBySlidesSecret(String slidesSecret) {
-    		return find("slidesSecret", slidesSecret).firstResult();
-    	}
+    	@Find @First
+    	Optional<Talk> findBySlidesSecret(String slidesSecret);
 
-    	default Talk findByImportId(String importId) {
-    		return find("importId", importId).firstResult();
-    	}
+    	@Find @First
+    	Optional<Talk> findByImportId(String importId);
 
-    	default List<Talk> findVisibleInTalksPage() {
-    		return list("isHiddenInTalksPage = false");
-    	}
+    	@Query("where isHiddenInTalksPage = false")
+    	List<Talk> findVisibleInTalksPage();
 
     	/** All talks which are not breaks. */
     	default List<Talk> findNotBreaks() {
@@ -206,9 +207,9 @@ public class Talk extends ManagedEntity implements Comparable<Talk> {
     	}
 
     	/** Next talk not yet scheduled on Buffer. */
-    	default Talk findNextWithoutBufferPost() {
-    		return find("bufferPost IS NULL ORDER BY id").firstResult();
-    	}
+    	@Query("where bufferPost is null order by id")
+    	@First
+    	Optional<Talk> findNextWithoutBufferPost();
 
     	default long countWithBufferPost() {
     		return count("bufferPost IS NOT NULL");

@@ -23,6 +23,8 @@ import org.hibernate.validator.constraints.URL;
 
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.data.repository.Query;
+import jakarta.data.repository.Find;
 import io.quarkus.logging.Log;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -162,13 +164,11 @@ public class Sponsor extends ManagedEntity implements Comparable<Sponsor> {
             return new SponsorsToDisplay(sponsors, sponsorsPreviousYears);
         }
 
-        default List<Sponsor> findByLevel(SponsorShip level) {
-            return list("level", level);
-        }
+        @Find
+        List<Sponsor> findByLevel(SponsorShip level);
 
-        default List<Sponsor> findAllOrderedByCompany() {
-            return list("ORDER BY company");
-        }
+        @Query("order by company")
+        List<Sponsor> findAllOrderedByCompany();
 
         /** Next sponsor (other than previous years') not yet scheduled on Buffer. */
         default Sponsor findNextWithoutBufferPost() {

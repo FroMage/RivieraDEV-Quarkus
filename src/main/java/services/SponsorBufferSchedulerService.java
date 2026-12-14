@@ -223,7 +223,7 @@ public class SponsorBufferSchedulerService {
     private static final LocalTime MIDDAY = LocalTime.of(12, 0);
 
     private Instant computeNextSlot() {
-        BufferPost latest = BufferPost_.repo().findLatestScheduledForSponsors();
+        BufferPost latest = BufferPost_.repo().findLatestScheduledForSponsors().orElse(null);
         Instant maxScheduled = latest != null ? latest.scheduledDate : null;
 
         ZonedDateTime now = ZonedDateTime.now(PARIS);

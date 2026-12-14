@@ -6,6 +6,9 @@ import jakarta.persistence.Enumerated;
 
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.data.repository.Find;
+import jakarta.data.repository.First;
+import java.util.Optional;
 
 @Entity
 public class Configuration extends ManagedEntity implements Comparable<Configuration> {
@@ -27,6 +30,10 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
 
     public interface Repo extends ManagedRepository<Configuration> {
 
+        @Find @First
+        Optional<Configuration> findByKey(ConfigurationKey key);
+
+
         /**
          * Retourne l'API KEY sauvée en BD. En local, si la clé n'est pas définie alors
          * la google map fonctionne quand même. MAIS en Prod/Staging, il FAUT une API
@@ -42,7 +49,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * https://developers.google.com/maps/documentation/javascript/get-api-key?hl=Fr
          */
         default String getGoogleMapApiKey() {
-            Configuration config = find("key", ConfigurationKey.GOOGLE_MAP_API_KEY).firstResult();
+            Configuration config = findByKey(ConfigurationKey.GOOGLE_MAP_API_KEY).orElse(null);
             if (config != null) {
                 return config.value;
             }
@@ -56,7 +63,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * @return la date de début de la conférence
          */
         default String getEventStartDate() {
-            Configuration config = find("key", ConfigurationKey.EVENT_START_DATE).firstResult();
+            Configuration config = findByKey(ConfigurationKey.EVENT_START_DATE).orElse(null);
             if (config != null) {
                 return config.value;
             }
@@ -70,7 +77,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * @return la date de fin de la conférence
          */
         default String getEventEndDate() {
-            Configuration config = find("key", ConfigurationKey.EVENT_END_DATE).firstResult();
+            Configuration config = findByKey(ConfigurationKey.EVENT_END_DATE).orElse(null);
             if (config != null) {
                 return config.value;
             }
@@ -81,7 +88,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * Retourne true si le programme complet doit être affiché, faux sinon.
          */
         default boolean displayFullSchedule() {
-            Configuration config = find("key", ConfigurationKey.DISPLAY_FULL_SCHEDULE).firstResult();
+            Configuration config = findByKey(ConfigurationKey.DISPLAY_FULL_SCHEDULE).orElse(null);
             return config != null && config.value.equals("true");
         }
 
@@ -90,7 +97,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * (utile avant que le programme définitif ne soit connu)
          */
         default boolean displayNewSpeakers() {
-            Configuration config = find("key", ConfigurationKey.DISPLAY_NEW_SPEAKERS).firstResult();
+            Configuration config = findByKey(ConfigurationKey.DISPLAY_NEW_SPEAKERS).orElse(null);
             return config != null && config.value.equals("true");
         }
 
@@ -100,7 +107,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * pour devenir un sponsor
          */
         default String getPromotedPage() {
-            Configuration config = find("key", ConfigurationKey.PROMOTED_PAGE).firstResult();
+            Configuration config = findByKey(ConfigurationKey.PROMOTED_PAGE).orElse(null);
             return config != null ? config.value : null;
         }
 
@@ -109,7 +116,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * page pour devenir un sponsor 'SCHEDULE' : Le programme
          */
         default String getPromotedPage2() {
-            Configuration config = find("key", ConfigurationKey.PROMOTED_PAGE_2).firstResult();
+            Configuration config = findByKey(ConfigurationKey.PROMOTED_PAGE_2).orElse(null);
             return config != null ? config.value : null;
         }
 
@@ -117,7 +124,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * Retourne l'Url de la page où on peut acheter les billets.
          */
         default String getTicketingUrl() {
-            Configuration config = find("key", ConfigurationKey.TICKETING_URL).firstResult();
+            Configuration config = findByKey(ConfigurationKey.TICKETING_URL).orElse(null);
             return config != null ? config.value : null;
         }
 
@@ -126,7 +133,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * l'accès à la page de vente des billets)
          */
         default boolean ticketingIsOpen() {
-            Configuration config = find("key", ConfigurationKey.TICKETING_OPEN).firstResult();
+            Configuration config = findByKey(ConfigurationKey.TICKETING_OPEN).orElse(null);
             return config != null && config.value.equals("true");
         }
 
@@ -134,7 +141,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * Retourne l'Url de la page de l'organisme de formation.
          */
         default String getTicketingTrainingUrl() {
-            Configuration config = find("key", ConfigurationKey.TICKETING_TRAINING_URL).firstResult();
+            Configuration config = findByKey(ConfigurationKey.TICKETING_TRAINING_URL).orElse(null);
             return config != null ? config.value : null;
         }
 
@@ -143,7 +150,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * (utile en attendant que la page soit prête)
          */
         default boolean ticketingTrainingIsOpen() {
-            Configuration config = find("key", ConfigurationKey.TICKETING_TRAINING_OPEN).firstResult();
+            Configuration config = findByKey(ConfigurationKey.TICKETING_TRAINING_OPEN).orElse(null);
             return config != null && config.value.equals("true");
         }
 
@@ -151,7 +158,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * Retourne l'Url de la page de Openfeedback du talk.
          */
         default String getFeedbackUrl(Long id) {
-            Configuration config = find("key", ConfigurationKey.FEEDBACK_URL).firstResult();
+            Configuration config = findByKey(ConfigurationKey.FEEDBACK_URL).orElse(null);
             return config != null ? config.value + "/" + id : null;
         }
 
@@ -159,7 +166,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * Return true if Call For Paper is opened, false otherwise
          */
         default boolean cfpIsOpened() {
-            Configuration config = find("key", ConfigurationKey.CFP_OPEN).firstResult();
+            Configuration config = findByKey(ConfigurationKey.CFP_OPEN).orElse(null);
             return config != null && config.value.equals("true");
         }
 
@@ -167,7 +174,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * Return the Call for Paper URL
          */
         default String getCfpUrl() {
-            Configuration config = find("key", ConfigurationKey.CFP_URL).firstResult();
+            Configuration config = findByKey(ConfigurationKey.CFP_URL).orElse(null);
             return config != null ? config.value : null;
         }
 
@@ -176,12 +183,12 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * pour enlever l'accès à la page tant qu'on n'a pas encore de talks)
          */
         default boolean displayTalks() {
-            Configuration config = find("key", ConfigurationKey.DISPLAY_TALKS).firstResult();
+            Configuration config = findByKey(ConfigurationKey.DISPLAY_TALKS).orElse(null);
             return config != null && config.value.equals("true");
         }
 
         default String getSponsoringLeafletUrl() {
-            Configuration config = find("key", ConfigurationKey.SPONSORING_LEAFLET_URL).firstResult();
+            Configuration config = findByKey(ConfigurationKey.SPONSORING_LEAFLET_URL).orElse(null);
             return config != null ? config.value : null;
         }
 
@@ -189,7 +196,7 @@ public class Configuration extends ManagedEntity implements Comparable<Configura
          * Covid19 newsletter URL
          */
         default String getCancelledUrl() {
-            Configuration config = find("key", ConfigurationKey.CANCELLED_URL).firstResult();
+            Configuration config = findByKey(ConfigurationKey.CANCELLED_URL).orElse(null);
             return config != null ? config.value : null;
         }
     }
