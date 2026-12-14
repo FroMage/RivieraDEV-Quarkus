@@ -6,6 +6,7 @@ import java.util.List;
 
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.data.repository.Query;
 import io.quarkus.qute.TemplateData;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -57,13 +58,11 @@ public class TemporarySlot extends ManagedEntity {
 
     public interface Repo extends ManagedRepository<TemporarySlot> {
 
-    	default List<TemporarySlot> findPerDay(Date day){
-    		return list("date_trunc('day', startDate) = ?1 ORDER BY startDate", day);
-    	}
+    	@Query("where cast(startDate as date) = cast(:day as date) order by startDate")
+    	List<TemporarySlot> findPerDay(Date day);
 
     	/** All distinct days having at least one temporary slot, in chronological order. */
-    	default List<Date> findDays() {
-    		return (List) list("select distinct date_trunc('day', startDate) from TemporarySlot ORDER BY date_trunc('day', startDate)");
-    	}
+    	@Query("select distinct date_trunc('day', startDate) from TemporarySlot order by date_trunc('day', startDate)")
+    	List<Date> findDays();
     }
 }

@@ -121,7 +121,7 @@ public class SponsorBufferSchedulerService {
             return;
         }
 
-        Sponsor sponsor = Sponsor_.repo().findNextWithoutBufferPost();
+        Sponsor sponsor = Sponsor_.repo().findNextWithoutBufferPost().orElse(null);
 
         if (sponsor == null) {
             Log.info("No more sponsors to process, stopping scheduler");

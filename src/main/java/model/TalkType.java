@@ -7,6 +7,7 @@ import io.quarkiverse.renarde.util.I18N;
 import io.quarkus.arc.Arc;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.data.repository.Query;
 import java.util.Optional;
 import jakarta.data.repository.First;
 import jakarta.data.repository.Find;
@@ -43,9 +44,8 @@ public class TalkType extends ManagedEntity implements Comparable<TalkType>{
 
     public interface Repo extends ManagedRepository<TalkType> {
 
-    	default List<TalkType> findUsedTypes() {
-    		return list("SELECT DISTINCT talk.type FROM Talk talk");
-    	}
+    	@Query("select distinct talk.type from Talk talk")
+    	List<TalkType> findUsedTypes();
 
     	@Find @First
     	Optional<TalkType> findByTypeEN(String typeEN);

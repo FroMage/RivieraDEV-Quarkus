@@ -15,6 +15,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.data.repository.Query;
 import io.quarkus.qute.TemplateData;
 
 @TemplateData
@@ -114,11 +115,8 @@ public class Slot extends ManagedEntity implements Comparable<Slot> {
 
     public interface Repo extends ManagedRepository<Slot> {
 
-        default List<Slot> findPerDay(Date day) {
-            List<Slot> slots = list("date_trunc('day', startDate) = ?1 ORDER BY startDate, endDate", day);
-            // En cas de slots déjà contenu dans 1 slots, ne renvoyer que le plus grand ?
-            return slots;
-        }
+        @Query("where cast(startDate as date) = cast(:day as date) order by startDate, endDate")
+        List<Slot> findPerDay(Date day);
 
         /**
          * Permet de récupéer pour un jour, tous les slots avec des slots 'multi-slots'.
@@ -126,7 +124,7 @@ public class Slot extends ManagedEntity implements Comparable<Slot> {
          * sera retourné)
          */
         default List<Slot> findMultiPerDay(Date day) {
-            List<Slot> slots = list("date_trunc('day', startDate) = ?1 ORDER BY startDate, endDate", day);
+            List<Slot> slots = findPerDay(day);
             Map<Date, Slot> multiSlots = new HashMap();
             NEXT: for (Slot slot : slots) {
                 Slot existingSlot = multiSlots.get(slot.startDate);
@@ -155,8 +153,7 @@ public class Slot extends ManagedEntity implements Comparable<Slot> {
         }
 
         /** All distinct days having at least one slot, in chronological order. */
-        default List<Date> findDays() {
-            return (List) list("select distinct date_trunc('day', startDate) from Slot ORDER BY date_trunc('day', startDate)");
-        }
+        @Query("select distinct date_trunc('day', startDate) from Slot order by date_trunc('day', startDate)")
+        List<Date> findDays();
     }
 }

@@ -23,6 +23,8 @@ import org.hibernate.validator.constraints.URL;
 
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import java.util.Optional;
+import jakarta.data.repository.First;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Find;
 import io.quarkus.logging.Log;
@@ -171,21 +173,17 @@ public class Sponsor extends ManagedEntity implements Comparable<Sponsor> {
         List<Sponsor> findAllOrderedByCompany();
 
         /** Next sponsor (other than previous years') not yet scheduled on Buffer. */
-        default Sponsor findNextWithoutBufferPost() {
-            return find("bufferPost IS NULL AND level != ?1 ORDER BY id", SponsorShip.PreviousYears).firstResult();
-        }
+        @Query("where bufferPost is null and level != model.SponsorShip.PreviousYears order by id")
+        Optional<Sponsor> findNextWithoutBufferPost();
 
         /** Sponsors eligible for Buffer posts (all but previous years'). */
-        default long countForBuffer() {
-            return count("level != ?1", SponsorShip.PreviousYears);
-        }
+        @Query("select count(*) from Sponsor where level != model.SponsorShip.PreviousYears")
+        long countForBuffer();
 
-        default long countWithBufferPost() {
-            return count("bufferPost IS NOT NULL AND level != ?1", SponsorShip.PreviousYears);
-        }
+        @Query("select count(*) from Sponsor where bufferPost is not null and level != model.SponsorShip.PreviousYears")
+        long countWithBufferPost();
 
-        default long countWithoutBufferPost() {
-            return count("bufferPost IS NULL AND level != ?1", SponsorShip.PreviousYears);
-        }
+        @Query("select count(*) from Sponsor where bufferPost is null and level != model.SponsorShip.PreviousYears")
+        long countWithoutBufferPost();
     }
 }

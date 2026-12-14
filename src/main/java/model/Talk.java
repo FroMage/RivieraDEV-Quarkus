@@ -180,13 +180,11 @@ public class Talk extends ManagedEntity implements Comparable<Talk> {
 
     public interface Repo extends ManagedRepository<Talk> {
 
-    	default List<Track> findTracksPerDay(Date day) {
-    		return (List)list("SELECT DISTINCT talk.track FROM Talk talk LEFT JOIN talk.slot AS slot WHERE date_trunc('day', slot.startDate) = ?1", day);
-    	}
+    	@Query("select distinct talk.track from Talk talk left join talk.slot as slot where cast(slot.startDate as date) = cast(:day as date)")
+    	List<Track> findTracksPerDay(Date day);
 
-    	default List<Talk> findKeynotes() {
-    		return list("track IS NULL AND isBreak = ?1 AND isHiddenInTalksPage = false", BreakType.NotABreak);
-    	}
+    	@Query("where track is null and isBreak = model.BreakType.NotABreak and isHiddenInTalksPage = false")
+    	List<Talk> findKeynotes();
 
     	@Find @First
     	Optional<Talk> findBySlidesSecret(String slidesSecret);
@@ -198,25 +196,21 @@ public class Talk extends ManagedEntity implements Comparable<Talk> {
     	List<Talk> findVisibleInTalksPage();
 
     	/** All talks which are not breaks. */
-    	default List<Talk> findNotBreaks() {
-    		return list("isBreak = ?1", BreakType.NotABreak);
-    	}
+    	@Query("where isBreak = model.BreakType.NotABreak")
+    	List<Talk> findNotBreaks();
 
-    	default List<Talk> findNotBreaksWithoutSlides() {
-    		return list("isBreak = ?1 AND slidesUrl IS NULL", BreakType.NotABreak);
-    	}
+    	@Query("where isBreak = model.BreakType.NotABreak and slidesUrl is null")
+    	List<Talk> findNotBreaksWithoutSlides();
 
     	/** Next talk not yet scheduled on Buffer. */
     	@Query("where bufferPost is null order by id")
     	@First
     	Optional<Talk> findNextWithoutBufferPost();
 
-    	default long countWithBufferPost() {
-    		return count("bufferPost IS NOT NULL");
-    	}
+    	@Query("select count(*) from Talk where bufferPost is not null")
+    	long countWithBufferPost();
 
-    	default long countWithoutBufferPost() {
-    		return count("bufferPost IS NULL");
-    	}
+    	@Query("select count(*) from Talk where bufferPost is null")
+    	long countWithoutBufferPost();
     }
 }
