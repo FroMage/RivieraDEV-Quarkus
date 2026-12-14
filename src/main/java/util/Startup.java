@@ -72,12 +72,13 @@ public class Startup {
         					TalkType.deleteAll();
         					TemporarySlot.deleteAll();
         					Track.deleteAll();
-        					Map<Class<?>,List<? extends PanacheEntityBase>> entities = DatabaseTransporter.importEntities(json);
+        					Map<Class<?>,List<?>> entities = DatabaseTransporter.importEntities(json);
         					// Load the entities in the proper order: relation targets before relation owners
-        					for (Class<? extends PanacheEntityBase> entityType : DatabaseTransporter.sortedEntityTypes()) {
-        						List<? extends PanacheEntityBase> list = entities.get(entityType);
+        					for (Class<?> entityType : DatabaseTransporter.sortedEntityTypes()) {
+        						List<?> list = entities.get(entityType);
         						if(list != null) {
-        							for (PanacheEntityBase entity : list) {
+        							for (Object o : list) {
+        								PanacheEntityBase entity = (PanacheEntityBase) o;
         								if(entity instanceof Speaker sp) {
         									// for testing stuff
         									sp.email = "email@example.com";
