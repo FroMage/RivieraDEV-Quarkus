@@ -13,9 +13,9 @@ import org.hibernate.validator.constraints.URL;
 
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.annotation.Nullable;
 import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
-import java.util.Optional;
 import jakarta.data.repository.First;
 import jakarta.data.repository.Find;
 import jakarta.persistence.Entity;
@@ -102,6 +102,6 @@ public class Speaker extends ManagedEntity implements Comparable<Speaker> {
     	List<Speaker> findStars();
 
     	@Find @First
-    	Optional<Speaker> findByEmail(String email);
+    	@Nullable Speaker findByEmail(String email);
     }
 }

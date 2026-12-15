@@ -11,8 +11,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.annotation.Nullable;
 import jakarta.data.repository.Query;
-import java.util.Optional;
 import jakarta.data.repository.First;
 import jakarta.data.repository.Find;
 
@@ -48,6 +48,6 @@ public class TalkTheme extends ManagedEntity implements Comparable<TalkTheme>{
     	List<TalkTheme> findUsedThemes();
 
     	@Find @First
-    	Optional<TalkTheme> findByTheme(String theme);
+    	@Nullable TalkTheme findByTheme(String theme);
     }
 }

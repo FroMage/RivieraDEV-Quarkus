@@ -121,7 +121,7 @@ public class SponsorBufferSchedulerService {
             return;
         }
 
-        Sponsor sponsor = Sponsor_.repo().findNextWithoutBufferPost().orElse(null);
+        Sponsor sponsor = Sponsor_.repo().findNextWithoutBufferPost();
 
         if (sponsor == null) {
             Log.info("No more sponsors to process, stopping scheduler");
@@ -223,7 +223,7 @@ public class SponsorBufferSchedulerService {
     private static final LocalTime MIDDAY = LocalTime.of(12, 0);
 
     private Instant computeNextSlot() {
-        BufferPost latest = BufferPost_.repo().findLatestScheduledForSponsors().orElse(null);
+        BufferPost latest = BufferPost_.repo().findLatestScheduledForSponsors();
         Instant maxScheduled = latest != null ? latest.scheduledDate : null;
 
         ZonedDateTime now = ZonedDateTime.now(PARIS);

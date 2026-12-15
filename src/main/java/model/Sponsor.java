@@ -23,8 +23,8 @@ import org.hibernate.validator.constraints.URL;
 
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.annotation.Nullable;
 import jakarta.data.repository.OrderBy;
-import java.util.Optional;
 import jakarta.data.repository.First;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Find;
@@ -177,7 +177,7 @@ public class Sponsor extends ManagedEntity implements Comparable<Sponsor> {
         /** Next sponsor (other than previous years') not yet scheduled on Buffer. */
         @Query("where bufferPost is null and level != model.SponsorShip.PreviousYears")
         @OrderBy("id")
-        Optional<Sponsor> findNextWithoutBufferPost();
+        @Nullable Sponsor findNextWithoutBufferPost();
 
         /** Sponsors eligible for Buffer posts (all but previous years'). */
         @Query("select count(*) from Sponsor where level != model.SponsorShip.PreviousYears")

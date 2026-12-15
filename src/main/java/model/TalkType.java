@@ -7,8 +7,8 @@ import io.quarkiverse.renarde.util.I18N;
 import io.quarkus.arc.Arc;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.annotation.Nullable;
 import jakarta.data.repository.Query;
-import java.util.Optional;
 import jakarta.data.repository.First;
 import jakarta.data.repository.Find;
 import jakarta.persistence.Entity;
@@ -48,6 +48,6 @@ public class TalkType extends ManagedEntity implements Comparable<TalkType>{
     	List<TalkType> findUsedTypes();
 
     	@Find @First
-    	Optional<TalkType> findByTypeEN(String typeEN);
+    	@Nullable TalkType findByTypeEN(String typeEN);
     }
 }

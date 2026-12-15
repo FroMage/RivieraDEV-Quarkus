@@ -38,7 +38,7 @@ public class Startup {
     public void start(@Observes StartupEvent evt) {
         // in DEV mode we seed some data
         if(LaunchMode.current() == LaunchMode.DEVELOPMENT) {
-        	if(User_.repo().findByUsername("user").isEmpty()) {
+        	if(User_.repo().findByUsername("user") == null) {
         		Log.infof("Adding test admin username: 'user', password: 'user'");
         		User user = new User();
         		user.firstName = "Testing";

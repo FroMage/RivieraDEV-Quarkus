@@ -16,9 +16,9 @@ import io.quarkiverse.renarde.util.I18N;
 import io.quarkus.arc.Arc;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.annotation.Nullable;
 import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
-import java.util.Optional;
 import jakarta.data.repository.First;
 import jakarta.data.repository.Find;
 import jakarta.validation.constraints.NotNull;
@@ -188,10 +188,10 @@ public class Talk extends ManagedEntity implements Comparable<Talk> {
     	List<Talk> findKeynotes();
 
     	@Find @First
-    	Optional<Talk> findBySlidesSecret(String slidesSecret);
+    	@Nullable Talk findBySlidesSecret(String slidesSecret);
 
     	@Find @First
-    	Optional<Talk> findByImportId(String importId);
+    	@Nullable Talk findByImportId(String importId);
 
     	@Query("where isHiddenInTalksPage = false")
     	List<Talk> findVisibleInTalksPage();
@@ -207,7 +207,7 @@ public class Talk extends ManagedEntity implements Comparable<Talk> {
     	@Query("where bufferPost is null")
     	@OrderBy("id")
     	@First
-    	Optional<Talk> findNextWithoutBufferPost();
+    	@Nullable Talk findNextWithoutBufferPost();
 
     	@Query("select count(*) from Talk where bufferPost is not null")
     	long countWithBufferPost();

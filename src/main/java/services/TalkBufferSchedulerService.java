@@ -132,7 +132,7 @@ public class TalkBufferSchedulerService {
         }
 
         // Find first talk without buffer post, ordered by id
-        Talk talk = Talk_.repo().findNextWithoutBufferPost().orElse(null);
+        Talk talk = Talk_.repo().findNextWithoutBufferPost();
 
         if (talk == null) {
             Log.info("No more talks to process, stopping scheduler");
@@ -246,7 +246,7 @@ public class TalkBufferSchedulerService {
     private static final LocalTime AFTERNOON = LocalTime.of(14, 0);
 
     private Instant computeNextSlot() {
-        BufferPost latest = BufferPost_.repo().findLatestScheduledForTalks().orElse(null);
+        BufferPost latest = BufferPost_.repo().findLatestScheduledForTalks();
         Instant maxScheduled = latest != null ? latest.scheduledDate : null;
 
         ZonedDateTime now = ZonedDateTime.now(PARIS);

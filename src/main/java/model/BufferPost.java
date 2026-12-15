@@ -4,8 +4,8 @@ import java.util.List;
 import io.quarkus.arc.Arc;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.annotation.Nullable;
 import jakarta.data.repository.OrderBy;
-import java.util.Optional;
 import jakarta.data.repository.First;
 import jakarta.data.repository.Query;
 import io.quarkus.logging.Log;
@@ -71,11 +71,11 @@ public class BufferPost extends ManagedEntity {
         @Query("where talk is not null and scheduledDate is not null")
         @OrderBy(value = "scheduledDate", descending = true)
         @First
-        Optional<BufferPost> findLatestScheduledForTalks();
+        @Nullable BufferPost findLatestScheduledForTalks();
 
         @Query("where sponsor is not null and scheduledDate is not null")
         @OrderBy(value = "scheduledDate", descending = true)
         @First
-        Optional<BufferPost> findLatestScheduledForSponsors();
+        @Nullable BufferPost findLatestScheduledForSponsors();
     }
 }

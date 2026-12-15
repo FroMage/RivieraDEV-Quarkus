@@ -378,7 +378,7 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/talk/{secret}/submit-slides")
     public TemplateInstance submitSlides(String secret) {
-        Talk talk = Talk_.repo().findBySlidesSecret(secret).orElse(null);
+        Talk talk = Talk_.repo().findBySlidesSecret(secret);
         notFoundIfNull(talk);
         return Templates.submitSlides(talk);
     }
@@ -386,7 +386,7 @@ public class Application extends ControllerWithUser<User> {
     @Path("/talk/{secret}/submit-slides")
     @POST
     public void submitSlidesPost(String secret, @RestForm String slidesUrl) {
-        Talk talk = Talk_.repo().findBySlidesSecret(secret).orElse(null);
+        Talk talk = Talk_.repo().findBySlidesSecret(secret);
         notFoundIfNull(talk);
         String url = slidesUrl == null ? "" : slidesUrl.trim();
         if (isWebUrl(url)) {

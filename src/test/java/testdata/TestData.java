@@ -175,7 +175,7 @@ public class TestData {
     /** Makes sure the admin user exists, and returns its name */
     public static String adminUser() {
         return inTransaction(() -> {
-            if (User_.repo().findByUsername(ADMIN_USER).isEmpty()) {
+            if (User_.repo().findByUsername(ADMIN_USER) == null) {
                 User user = new User();
                 user.firstName = "Test";
                 user.lastName = "Admin";
