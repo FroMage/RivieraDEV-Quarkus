@@ -65,8 +65,7 @@ public class BannerCachingTest {
     private long largeObjects() throws Exception {
         tx.begin();
         try {
-            return ((Number) Banner_.repo().getSession()
-                    .createNativeQuery("select count(*) from pg_largeobject_metadata").getSingleResult()).longValue();
+            return Banner_.repo().countLargeObjects();
         } finally {
             tx.commit();
         }

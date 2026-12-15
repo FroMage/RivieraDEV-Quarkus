@@ -43,6 +43,10 @@ public class TalkTheme extends ManagedEntity implements Comparable<TalkTheme>{
 	}
 
     public interface Repo extends ManagedRepository<TalkTheme> {
+    	@Query("select count(*) from TalkTheme where theme = :theme")
+    	long countByTheme(String theme);
+
+
 
     	@Query("select distinct talk.theme from Talk talk")
     	List<TalkTheme> findUsedThemes();

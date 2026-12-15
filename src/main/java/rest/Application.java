@@ -312,8 +312,7 @@ public class Application extends ControllerWithUser<User> {
 
     @Path("/schedule-supersecret")
     public TemplateInstance scheduleSuperSecret() {
-        List<Date> days = (List)Slot_.repo()
-                .list("select distinct date_trunc('day', startDate) from Slot ORDER BY date_trunc('day', startDate)");
+        List<Date> days = Slot_.repo().findDays();
         List<Track> tracks = Track_.repo().listAll();
         List<TalkTheme> themes = TalkTheme_.repo().findUsedThemes();
         List<TalkType> types = TalkType_.repo().findUsedTypes();

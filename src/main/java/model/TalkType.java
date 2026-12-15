@@ -43,6 +43,10 @@ public class TalkType extends ManagedEntity implements Comparable<TalkType>{
 	}
 
     public interface Repo extends ManagedRepository<TalkType> {
+    	@Query("select count(*) from TalkType where typeEN = :typeEN")
+    	long countByTypeEN(String typeEN);
+
+
 
     	@Query("select distinct talk.type from Talk talk")
     	List<TalkType> findUsedTypes();

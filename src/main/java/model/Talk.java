@@ -180,6 +180,13 @@ public class Talk extends ManagedEntity implements Comparable<Talk> {
 	}
 
     public interface Repo extends ManagedRepository<Talk> {
+    	@Find @First
+    	@Nullable Talk findByTitleEN(String titleEN);
+
+    	@Query("select count(*) from Talk where titleEN = :titleEN")
+    	long countByTitleEN(String titleEN);
+
+
 
     	@Query("select distinct talk.track from Talk talk left join talk.slot as slot where cast(slot.startDate as date) = cast(:day as date)")
     	List<Track> findTracksPerDay(Date day);

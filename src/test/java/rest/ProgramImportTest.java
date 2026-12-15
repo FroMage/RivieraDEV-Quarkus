@@ -2,6 +2,7 @@ package rest;
 
 import model.Speaker_;
 import model.TalkTheme_;
+import model.TalkType_;
 import model.Talk_;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -114,7 +115,7 @@ public class ProgramImportTest {
 
     private static Talk talk(String title) {
         return QuarkusTransaction.requiringNew().call(() -> {
-            Talk talk = Talk_.repo().find("titleEN", title).firstResult();
+            Talk talk = Talk_.repo().findByTitleEN(title);
             if (talk != null) {
                 // load what we assert on
                 talk.speakers.size();
@@ -129,10 +130,8 @@ public class ProgramImportTest {
         });
     }
 
-    private static long count(String entity, String field, String value) {
-        return QuarkusTransaction.requiringNew().call(() -> (long) Talk_.repo().getSession()
-                .createQuery("select count(*) from " + entity + " where " + field + " = ?1").setParameter(1, value)
-                .getSingleResult());
+    private static long tx(java.util.concurrent.Callable<Long> query) {
+        return QuarkusTransaction.requiringNew().call(query);
     }
 
     @Test
@@ -161,12 +160,12 @@ public class ProgramImportTest {
         assertEquals(program.workshop, b.type.typeEN);
 
         // categories and formats are created once
-        assertEquals(1, count("TalkTheme", "theme", program.themeA));
-        assertEquals(1, count("TalkTheme", "theme", program.themeB));
-        assertEquals(1, count("TalkType", "typeEN", program.conference));
-        assertEquals(1, count("TalkType", "typeEN", program.workshop));
-        TalkTheme themeA = QuarkusTransaction.requiringNew().call(() -> TalkTheme_.repo().find("theme", program.themeA).firstResult());
-        TalkTheme themeB = QuarkusTransaction.requiringNew().call(() -> TalkTheme_.repo().find("theme", program.themeB).firstResult());
+        assertEquals(1, tx(() -> TalkTheme_.repo().countByTheme(program.themeA)));
+        assertEquals(1, tx(() -> TalkTheme_.repo().countByTheme(program.themeB)));
+        assertEquals(1, tx(() -> TalkType_.repo().countByTypeEN(program.conference)));
+        assertEquals(1, tx(() -> TalkType_.repo().countByTypeEN(program.workshop)));
+        TalkTheme themeA = QuarkusTransaction.requiringNew().call(() -> TalkTheme_.repo().findByTheme(program.themeA));
+        TalkTheme themeB = QuarkusTransaction.requiringNew().call(() -> TalkTheme_.repo().findByTheme(program.themeB));
         assertNotEquals(themeA.color, themeB.color, "New themes get different colours");
     }
 
@@ -175,8 +174,8 @@ public class ProgramImportTest {
         Program program = importProgram();
 
         // Jane speaks in both talks, and is only created once
-        assertEquals(1, count("Speaker", "email", program.janeEmail));
-        Speaker jane = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().find("email", program.janeEmail).firstResult());
+        assertEquals(1, tx(() -> Speaker_.repo().countByEmail(program.janeEmail)));
+        Speaker jane = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().findByEmail(program.janeEmail));
         assertEquals("Jane", jane.firstName);
         // everything after the first space is the last name
         assertEquals("van Doe", jane.lastName);
@@ -192,7 +191,7 @@ public class ProgramImportTest {
         assertTrue(b.speakers.stream().anyMatch(s -> s.id.equals(jane.id)));
 
         // a single name is the last name, and a missing bio is a placeholder
-        Speaker cher = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().find("email", program.cherEmail).firstResult());
+        Speaker cher = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().findByEmail(program.cherEmail));
         assertNull(cher.firstName);
         assertEquals("Cher", cher.lastName);
         assertEquals("To be added", cher.biography);
@@ -202,7 +201,7 @@ public class ProgramImportTest {
     @Test
     public void importScalesThePictureOfTheSpeakers() throws IOException {
         Program program = importProgram();
-        Speaker jane = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().find("email", program.janeEmail).firstResult());
+        Speaker jane = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().findByEmail(program.janeEmail));
 
         byte[] photo = given().get("/Application/speakerPhoto/" + jane.id).then().statusCode(200)
                 .header("Content-Type", org.hamcrest.Matchers.containsString("image/jpeg"))
@@ -212,7 +211,7 @@ public class ProgramImportTest {
         assertEquals(300, image.getHeight());
 
         // there was no picture for the other one: it gets the default one
-        Speaker cher = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().find("email", program.cherEmail).firstResult());
+        Speaker cher = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().findByEmail(program.cherEmail));
         given().redirects().follow(false).get("/Application/speakerPhoto/" + cher.id).then().statusCode(303);
     }
 
@@ -223,7 +222,7 @@ public class ProgramImportTest {
         assertEquals(303, response.statusCode());
         // the rest is imported
         assertNotNull(talk(program.titleA));
-        Speaker jane = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().find("email", program.janeEmail).firstResult());
+        Speaker jane = QuarkusTransaction.requiringNew().call(() -> Speaker_.repo().findByEmail(program.janeEmail));
         assertNotNull(jane);
         assertNull(jane.photo);
     }
@@ -235,12 +234,12 @@ public class ProgramImportTest {
         assertEquals(303, upload(json).statusCode());
         assertEquals(303, upload(json).statusCode());
 
-        assertEquals(1, count("Talk", "titleEN", program.titleA), "Talk A duplicated by a second import");
-        assertEquals(1, count("Talk", "titleEN", program.titleB), "Talk B duplicated by a second import");
-        assertEquals(1, count("Speaker", "email", program.janeEmail));
-        assertEquals(1, count("Speaker", "email", program.cherEmail));
-        assertEquals(1, count("TalkTheme", "theme", program.themeA));
-        assertEquals(1, count("TalkType", "typeEN", program.conference));
+        assertEquals(1, tx(() -> Talk_.repo().countByTitleEN(program.titleA)), "Talk A duplicated by a second import");
+        assertEquals(1, tx(() -> Talk_.repo().countByTitleEN(program.titleB)), "Talk B duplicated by a second import");
+        assertEquals(1, tx(() -> Speaker_.repo().countByEmail(program.janeEmail)));
+        assertEquals(1, tx(() -> Speaker_.repo().countByEmail(program.cherEmail)));
+        assertEquals(1, tx(() -> TalkTheme_.repo().countByTheme(program.themeA)));
+        assertEquals(1, tx(() -> TalkType_.repo().countByTypeEN(program.conference)));
     }
 
     @Test

@@ -85,6 +85,10 @@ public class Speaker extends ManagedEntity implements Comparable<Speaker> {
 	}
 
     public interface Repo extends ManagedRepository<Speaker> {
+    	@Query("select count(*) from Speaker where email = :email")
+    	long countByEmail(String email);
+
+
 
     	@Find
     	@OrderBy("lastName")

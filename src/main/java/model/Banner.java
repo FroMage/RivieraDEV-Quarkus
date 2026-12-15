@@ -8,6 +8,8 @@ import org.hibernate.annotations.OnDeleteAction;
 
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import java.util.List;
+import jakarta.persistence.query.NativeQuery;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotNull;
@@ -50,8 +52,7 @@ public class Banner extends ManagedEntity {
      */
     private void deleteImage() {
         if (png != null) {
-            Banner_.repo().getSession().createNativeQuery("select lo_unlink(png) from Banner where id = ?1")
-                    .setParameter(1, id).getResultList();
+            Banner_.repo().unlinkLargeObject(id);
             png = null;
         }
     }
@@ -68,6 +69,15 @@ public class Banner extends ManagedEntity {
     }
 
     public interface Repo extends ManagedRepository<Banner> {
+        /** Deletes the large object a banner points to. */
+        @NativeQuery("select lo_unlink(png) from Banner where id = :id")
+        List<Integer> unlinkLargeObject(Long id);
+
+        /** The number of large objects in the database. */
+        @NativeQuery("select count(*) from pg_largeobject_metadata")
+        long countLargeObjects();
+
+
 
         default Banner find(ManagedEntity owner, String language) {
             return find(ownerField(owner) + " = ?1 and language = ?2", owner, language).firstResult();

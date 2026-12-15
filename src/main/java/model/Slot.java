@@ -70,7 +70,7 @@ public class Slot extends ManagedEntity implements Comparable<Slot> {
     public List<Talk> getTalksPerTrack(Track track) {
         // Récupérer tous les talks pour la track qui contient dans ce Slot et les slots
         // contenus
-        List<Slot> slots = Slot_.repo().list("?1 <= startDate AND endDate <= ?2", this.startDate, this.endDate);
+        List<Slot> slots = Slot_.repo().findContainedIn(this.startDate, this.endDate);
 
         List<Talk> talks = new ArrayList<Talk>();
         for (Slot slot : slots) {
@@ -94,7 +94,7 @@ public class Slot extends ManagedEntity implements Comparable<Slot> {
             // Snorkeling Session)
             // (Car un grand slot peut avoir un seul talk mais il peut y avoir en parallèle
             // des slots plus petits avec des talks)
-            List<Slot> slots = Slot_.repo().list("?1 <= startDate AND endDate <= ?2", this.startDate, this.endDate);
+            List<Slot> slots = Slot_.repo().findContainedIn(this.startDate, this.endDate);
             if (slots.size() > 1) {
                 // Il y a au moins un autre slot en parralèle
                 return null;
@@ -115,6 +115,11 @@ public class Slot extends ManagedEntity implements Comparable<Slot> {
 	}
 
     public interface Repo extends ManagedRepository<Slot> {
+        /** Slots, this one included, which start no earlier than <code>rangeStart</code> and end no later than <code>rangeEnd</code>. */
+        @Query("where :rangeStart <= startDate and endDate <= :rangeEnd")
+        List<Slot> findContainedIn(Date rangeStart, Date rangeEnd);
+
+
 
         @Query("where cast(startDate as date) = cast(:day as date)")
         @OrderBy("startDate")
