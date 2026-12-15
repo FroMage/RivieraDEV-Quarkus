@@ -1,6 +1,6 @@
 package testdata;
 
-import model.Banner_;
+import org.hibernate.Hibernate;
 import model.Speaker_;
 import model.Talk_;
 import model.User_;
@@ -110,7 +110,7 @@ public class TestData {
             sponsor.about = "About sponsor " + n;
             sponsor.aboutEN = "About sponsor " + n;
             sponsor.level = level;
-            sponsor.logo = Banner_.repo().getSession().getLobHelper().createBlob(png(100, 50));
+            sponsor.logo = Hibernate.getLobHelper().createBlob(png(100, 50));
             customiser.accept(sponsor);
             sponsor.persist();
             return sponsor;
@@ -203,7 +203,7 @@ public class TestData {
 
     /** A large object for a photo or logo, to be used in the lambda of one of the methods above */
     public static Blob blob(byte[] bytes) {
-        return Banner_.repo().getSession().getLobHelper().createBlob(bytes);
+        return Hibernate.getLobHelper().createBlob(bytes);
     }
 
     public static PreviousSpeaker previousSpeaker(Consumer<PreviousSpeaker> customiser) {

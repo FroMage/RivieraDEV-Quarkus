@@ -1,5 +1,6 @@
 package rest;
 
+import org.hibernate.Hibernate;
 import model.Banner_;
 import model.Talk_;
 import static io.restassured.RestAssured.given;
@@ -57,7 +58,7 @@ public class BannerCachingTest {
     private void replaceStoredImage(Talk talk, String language, String content) throws Exception {
         tx.begin();
         Banner banner = Banner_.repo().find(talk, language);
-        banner.png = Banner_.repo().getSession().getLobHelper().createBlob(content.getBytes(StandardCharsets.UTF_8));
+        banner.png = Hibernate.getLobHelper().createBlob(content.getBytes(StandardCharsets.UTF_8));
         tx.commit();
     }
 

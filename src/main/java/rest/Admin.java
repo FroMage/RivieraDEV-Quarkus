@@ -1,6 +1,6 @@
 package rest;
 
-import model.Banner_;
+import org.hibernate.Hibernate;
 import model.BufferPost_;
 import model.Organiser_;
 import model.Slot_;
@@ -251,7 +251,7 @@ public class Admin extends Controller {
                                     ByteArrayOutputStream baos = new ByteArrayOutputStream();
                                     ImageUtil.writeImage(scaledImage, baos);
                                     scaledImage.flush();
-                                    speaker.photo = Banner_.repo().getSession().getLobHelper().createBlob(baos.toByteArray());
+                                    speaker.photo = Hibernate.getLobHelper().createBlob(baos.toByteArray());
                                 }
                             } catch (FileNotFoundException x) {
                                 // ignore, this is a 404

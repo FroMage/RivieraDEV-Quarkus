@@ -1,5 +1,6 @@
 package model;
 
+import org.hibernate.Hibernate;
 import java.sql.Blob;
 
 import org.hibernate.annotations.OnDelete;
@@ -93,7 +94,7 @@ public class Banner extends ManagedEntity {
                 banner.deleteImage();
             }
             banner.etag = etag;
-            banner.png = getSession().getLobHelper().createBlob(png);
+            banner.png = Hibernate.getLobHelper().createBlob(png);
             banner.persist();
         }
     }
