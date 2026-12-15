@@ -16,6 +16,7 @@ import io.quarkiverse.renarde.util.I18N;
 import io.quarkus.arc.Arc;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
 import java.util.Optional;
 import jakarta.data.repository.First;
@@ -203,7 +204,8 @@ public class Talk extends ManagedEntity implements Comparable<Talk> {
     	List<Talk> findNotBreaksWithoutSlides();
 
     	/** Next talk not yet scheduled on Buffer. */
-    	@Query("where bufferPost is null order by id")
+    	@Query("where bufferPost is null")
+    	@OrderBy("id")
     	@First
     	Optional<Talk> findNextWithoutBufferPost();
 

@@ -12,6 +12,8 @@ import org.hibernate.validator.constraints.URL;
 
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.data.repository.OrderBy;
+import jakarta.data.repository.Find;
 import jakarta.data.repository.Query;
 import jakarta.persistence.Entity;
 import jakarta.persistence.PrePersist;
@@ -58,13 +60,19 @@ public class Organiser extends ManagedEntity {
 
     public interface Repo extends ManagedRepository<Organiser> {
 
-    	@Query("where orga = true order by firstName, lastName")
+    	@Query("where orga = true")
+    	@OrderBy("firstName")
+    	@OrderBy("lastName")
     	List<Organiser> organisers();
 
-    	@Query("where cfp = true order by firstName, lastName")
+    	@Query("where cfp = true")
+    	@OrderBy("firstName")
+    	@OrderBy("lastName")
     	List<Organiser> cfp();
 
-    	@Query("order by lastName, firstName")
+    	@Find
+    	@OrderBy("lastName")
+    	@OrderBy("firstName")
     	List<Organiser> findAllOrderedByLastName();
     }
 }

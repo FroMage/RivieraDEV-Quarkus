@@ -15,6 +15,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
 import io.quarkus.qute.TemplateData;
 
@@ -115,7 +116,9 @@ public class Slot extends ManagedEntity implements Comparable<Slot> {
 
     public interface Repo extends ManagedRepository<Slot> {
 
-        @Query("where cast(startDate as date) = cast(:day as date) order by startDate, endDate")
+        @Query("where cast(startDate as date) = cast(:day as date)")
+        @OrderBy("startDate")
+        @OrderBy("endDate")
         List<Slot> findPerDay(Date day);
 
         /**

@@ -12,7 +12,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.data.hibernate.ManagedRepository;
-import jakarta.data.repository.Query;
+import jakarta.data.repository.OrderBy;
+import jakarta.data.repository.Find;
 
 @Entity
 public class PreviousSpeaker extends ManagedEntity implements Comparable<PreviousSpeaker> {
@@ -51,7 +52,9 @@ public class PreviousSpeaker extends ManagedEntity implements Comparable<Previou
 
     public interface Repo extends ManagedRepository<PreviousSpeaker> {
 
-    	@Query("order by lastName, firstName")
+    	@Find
+    	@OrderBy("lastName")
+    	@OrderBy("firstName")
     	List<PreviousSpeaker> findAllOrderedByLastName();
     }
 }
