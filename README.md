@@ -239,7 +239,7 @@ IS_QUARKUS_CONFIGURED=1
 ```
 - Start the site:
 ```shell
-# /etc/init.d/rivieradev-quarkus-$YEAR start
+# systemctl start rivieradev-quarkus-$YEAR
 ```
 
 ### Configure Apache

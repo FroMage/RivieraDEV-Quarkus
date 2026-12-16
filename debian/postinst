@@ -26,17 +26,16 @@ configure)
 			--group --disabled-password --disabled-login $QUARKUS_USER
 	fi
 
-	chown $QUARKUS_USER. /var/log/$APP_FOLDER /var/lib/$APP_FOLDER /var/run/$APP_FOLDER /tmp/$APP_FOLDER
-    chown $QUARKUS_USER. /etc/$APP_FOLDER/rsaPrivateKey.pem /etc/$APP_FOLDER/privateKey.pem /etc/$APP_FOLDER/publicKey.pem
+	chown $QUARKUS_USER: /var/log/$APP_FOLDER /var/lib/$APP_FOLDER /tmp/$APP_FOLDER
+    chown $QUARKUS_USER: /etc/$APP_FOLDER/rsaPrivateKey.pem /etc/$APP_FOLDER/privateKey.pem /etc/$APP_FOLDER/publicKey.pem
 
-	update-rc.d $APP_NAME defaults 91 09
-
+	# the unit is enabled and (re)started by the debhelper code below, but it refuses to start until configured
 	. /etc/default/$APP_NAME
-	
-	if test "$IS_QUARKUS_CONFIGURED" = 1
+
+	if test "$IS_QUARKUS_CONFIGURED" != 1
 	then
-		/etc/init.d/$APP_NAME restart
-	else
-		echo "Not starting $APP_NAME, configure /etc/$APP_FOLDER/application.properties and /etc/default/$APP_NAME, then run /etc/init.d/$APP_NAME start"
+		echo "Not starting $APP_NAME, configure /etc/$APP_FOLDER/application.properties and /etc/default/$APP_NAME, then run systemctl start $APP_NAME"
 	fi
 esac
+
+#DEBHELPER#

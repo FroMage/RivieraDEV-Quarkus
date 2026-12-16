@@ -1,0 +1,31 @@
+[Unit]
+Description=Riviera DEV Quarkus application (2027)
+Wants=network-online.target
+After=network-online.target postgresql@18-main.service
+
+[Service]
+Type=simple
+User=quarkus
+Group=quarkus
+WorkingDirectory=/usr/share/rivieradev-quarkus-2027
+Environment=QUARKUS_LOG_PATH=/var/log/rivieradev-quarkus-2027
+# IS_QUARKUS_CONFIGURED comes from there, the file is not required to exist
+EnvironmentFile=-/etc/default/rivieradev-quarkus-2027
+# Do not start (and do not count it as a failure, which Restart= would retry) until the site has been configured,
+# by setting IS_QUARKUS_CONFIGURED=1 in /etc/default/rivieradev-quarkus-2027
+ExecCondition=/bin/sh -c 'test "${IS_QUARKUS_CONFIGURED}" = 1 || { echo "rivieradev-quarkus-2027 is not configured: set IS_QUARKUS_CONFIGURED=1 in /etc/default/rivieradev-quarkus-2027" >&2; exit 1; }'
+ExecStartPre=+/usr/bin/install -d -o quarkus -g quarkus /tmp/rivieradev-quarkus-2027 /var/log/rivieradev-quarkus-2027
+ExecStart=/usr/share/rivieradev-quarkus-2027/rivieradev-quarkus-2027 -Djava.io.tmpdir=/tmp/rivieradev-quarkus-2027 -XX:+HeapDumpOnOutOfMemoryError -XX:+ExitOnOutOfMemoryError -Xmx512m -XX:HeapDumpPath=/tmp/rivieradev-quarkus-2027
+# JVM exits with 143 on SIGTERM
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+# SIGTERM, then SIGKILL if it has not stopped after 5 seconds
+TimeoutStopSec=5
+# the application logs to /var/log/rivieradev-quarkus-2027, stdout is not needed. StandardError would inherit
+# StandardOutput, and lose what is printed before the application logs, such as the errors of the dynamic loader
+StandardOutput=null
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
