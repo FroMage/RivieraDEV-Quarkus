@@ -1,5 +1,6 @@
 package rest;
 
+import model.Talk_;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -47,7 +48,7 @@ public class SlidesSubmissionTest {
     }
 
     private static String slidesUrl(Talk talk) {
-        return QuarkusTransaction.requiringNew().call(() -> ((Talk) Talk.findById(talk.id)).slidesUrl);
+        return QuarkusTransaction.requiringNew().call(() -> ((Talk) Talk_.repo().findById(talk.id)).slidesUrl);
     }
 
     private static Response submit(String secret, String url) {

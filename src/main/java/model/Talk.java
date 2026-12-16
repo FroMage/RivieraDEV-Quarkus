@@ -14,11 +14,17 @@ import org.hibernate.validator.constraints.Length;
 
 import io.quarkiverse.renarde.util.I18N;
 import io.quarkus.arc.Arc;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.annotation.Nullable;
+import jakarta.data.repository.OrderBy;
+import jakarta.data.repository.Query;
+import jakarta.data.repository.First;
+import jakarta.data.repository.Find;
 import jakarta.validation.constraints.NotNull;
 
 @Entity
-public class Talk extends PanacheEntity implements Comparable<Talk> {
+public class Talk extends ManagedEntity implements Comparable<Talk> {
 
 	@ManyToOne
 	public Slot slot;
@@ -97,7 +103,7 @@ public class Talk extends PanacheEntity implements Comparable<Talk> {
 	}
 
     public String getFeedbackUrl() {
-    	return Configuration.getFeedbackUrl(id);
+    	return Configuration_.repo().getFeedbackUrl(id);
     }
 
 	public String getTitle() {
@@ -144,7 +150,6 @@ public class Talk extends PanacheEntity implements Comparable<Talk> {
 		return displayedDescription;
 	}
 
-
 	@Override
 	public String toString() {
 		return (slot != null ? slot : "no slot") 
@@ -154,16 +159,8 @@ public class Talk extends PanacheEntity implements Comparable<Talk> {
 				+ (speakers.size() > 0 ? " (" + speakers.stream().map(f -> f.toString()).collect(Collectors.joining(", ")) + ")" : "");
 	}
 
-	public static List<Track> findTracksPerDay(Date day) {
-		return (List)list("SELECT DISTINCT talk.track FROM Talk talk LEFT JOIN talk.slot AS slot WHERE date_trunc('day', slot.startDate) = ?1", day);
-	}
-
 	public int compareTo(Talk other){
 		return this.getTitle().compareTo(other.getTitle());
-	}
-
-	public static List<Talk> findKeynotes() {
-		return list("track IS NULL AND isBreak = ?1 AND isHiddenInTalksPage = false", BreakType.NotABreak);
 	}
 
 	public void like(){
@@ -182,37 +179,47 @@ public class Talk extends PanacheEntity implements Comparable<Talk> {
 		}
 	}
 
-	public static Talk findBySlidesSecret(String slidesSecret) {
-		return find("slidesSecret", slidesSecret).firstResult();
-	}
+    public interface Repo extends ManagedRepository<Talk> {
+    	@Find @First
+    	@Nullable Talk findByTitleEN(String titleEN);
 
-	public static Talk findByImportId(String importId) {
-		return find("importId", importId).firstResult();
-	}
+    	@Query("select count(*) from Talk where titleEN = :titleEN")
+    	long countByTitleEN(String titleEN);
 
-	public static List<Talk> findVisibleInTalksPage() {
-		return list("isHiddenInTalksPage = false");
-	}
 
-	/** All talks which are not breaks. */
-	public static List<Talk> findNotBreaks() {
-		return list("isBreak = ?1", BreakType.NotABreak);
-	}
 
-	public static List<Talk> findNotBreaksWithoutSlides() {
-		return list("isBreak = ?1 AND slidesUrl IS NULL", BreakType.NotABreak);
-	}
+    	@Query("select distinct talk.track from Talk talk left join talk.slot as slot where cast(slot.startDate as date) = cast(:day as date)")
+    	List<Track> findTracksPerDay(Date day);
 
-	/** Next talk not yet scheduled on Buffer. */
-	public static Talk findNextWithoutBufferPost() {
-		return find("bufferPost IS NULL ORDER BY id").firstResult();
-	}
+    	@Query("where track is null and isBreak = model.BreakType.NotABreak and isHiddenInTalksPage = false")
+    	List<Talk> findKeynotes();
 
-	public static long countWithBufferPost() {
-		return count("bufferPost IS NOT NULL");
-	}
+    	@Find @First
+    	@Nullable Talk findBySlidesSecret(String slidesSecret);
 
-	public static long countWithoutBufferPost() {
-		return count("bufferPost IS NULL");
-	}
+    	@Find @First
+    	@Nullable Talk findByImportId(String importId);
+
+    	@Query("where isHiddenInTalksPage = false")
+    	List<Talk> findVisibleInTalksPage();
+
+    	/** All talks which are not breaks. */
+    	@Query("where isBreak = model.BreakType.NotABreak")
+    	List<Talk> findNotBreaks();
+
+    	@Query("where isBreak = model.BreakType.NotABreak and slidesUrl is null")
+    	List<Talk> findNotBreaksWithoutSlides();
+
+    	/** Next talk not yet scheduled on Buffer. */
+    	@Query("where bufferPost is null")
+    	@OrderBy("id")
+    	@First
+    	@Nullable Talk findNextWithoutBufferPost();
+
+    	@Query("select count(*) from Talk where bufferPost is not null")
+    	long countWithBufferPost();
+
+    	@Query("select count(*) from Talk where bufferPost is null")
+    	long countWithoutBufferPost();
+    }
 }

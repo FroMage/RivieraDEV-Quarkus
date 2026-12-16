@@ -6,19 +6,19 @@
   <artifactId>website</artifactId>
   <version>1.0.0-SNAPSHOT</version>
   <properties>
-    <compiler-plugin.version>3.10.1</compiler-plugin.version>
+    <compiler-plugin.version>3.14.1</compiler-plugin.version>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
     <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
-    <quarkus.platform.version>3.37.2</quarkus.platform.version>
+    <quarkus.platform.version>4.0.1</quarkus.platform.version>
     <skipITs>true</skipITs>
     <surefire-plugin.version>3.0.0-M7</surefire-plugin.version>
-    <renarde.version>3.1.10</renarde.version>
-    <web-bundler.version>1.9.1</web-bundler.version>
-    <ngrok.version>1.8.0</ngrok.version>
-    <quarkus.poi.version>2.0.6</quarkus.poi.version>
+    <renarde.version>4.0.1</renarde.version>
+    <web-bundler.version>4.0.0</web-bundler.version>
+    <ngrok.version>4.0.1</ngrok.version>
+    <quarkus.poi.version>4.0.0</quarkus.poi.version>
   </properties>
   <dependencyManagement>
     <dependencies>
@@ -91,7 +91,7 @@
     </dependency>
     <dependency>
       <groupId>io.quarkus</groupId>
-      <artifactId>quarkus-hibernate-orm-panache</artifactId>
+      <artifactId>quarkus-data-hibernate</artifactId>
     </dependency>
     <dependency>
       <groupId>io.quarkus</groupId>
@@ -211,6 +211,13 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <version>${compiler-plugin.version}</version>
         <configuration>
+          <annotationProcessorPathsUseDepMgmt>true</annotationProcessorPathsUseDepMgmt>
+          <annotationProcessorPaths>
+            <path>
+              <groupId>io.quarkus</groupId>
+              <artifactId>quarkus-data-processor</artifactId>
+            </path>
+          </annotationProcessorPaths>
           <compilerArgs>
             <arg>-parameters</arg>
           </compilerArgs>

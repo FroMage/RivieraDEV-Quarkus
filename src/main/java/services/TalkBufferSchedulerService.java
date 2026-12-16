@@ -1,5 +1,7 @@
 package services;
 
+import model.BufferPost_;
+import model.Talk_;
 import graphql.buffer.Account;
 import graphql.buffer.BufferClient;
 import graphql.buffer.Channel;
@@ -13,7 +15,7 @@ import io.smallrye.graphql.client.dynamic.api.DynamicGraphQLClient;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.control.ActivateRequestContext;
 import jakarta.inject.Inject;
-import jakarta.json.JsonObject;
+import tools.jackson.databind.JsonNode;
 import jakarta.transaction.Transactional;
 import model.BufferPost;
 import model.Talk;
@@ -130,7 +132,7 @@ public class TalkBufferSchedulerService {
         }
 
         // Find first talk without buffer post, ordered by id
-        Talk talk = Talk.findNextWithoutBufferPost();
+        Talk talk = Talk_.repo().findNextWithoutBufferPost();
 
         if (talk == null) {
             Log.info("No more talks to process, stopping scheduler");
@@ -244,7 +246,7 @@ public class TalkBufferSchedulerService {
     private static final LocalTime AFTERNOON = LocalTime.of(14, 0);
 
     private Instant computeNextSlot() {
-        BufferPost latest = BufferPost.findLatestScheduledForTalks();
+        BufferPost latest = BufferPost_.repo().findLatestScheduledForTalks();
         Instant maxScheduled = latest != null ? latest.scheduledDate : null;
 
         ZonedDateTime now = ZonedDateTime.now(PARIS);
@@ -285,16 +287,16 @@ public class TalkBufferSchedulerService {
                     + response.getErrors().stream().map(e -> e.getMessage()).collect(Collectors.joining(", ")));
         }
 
-        JsonObject data = response.getData();
-        JsonObject createPost = data.getJsonObject("createPost");
-        String typename = createPost.getString("__typename");
+        JsonNode data = response.getData();
+        JsonNode createPost = data.path("createPost");
+        String typename = createPost.path("__typename").asString();
 
         if ("PostActionSuccess".equals(typename)) {
-            String postId = createPost.getJsonObject("post").getString("id");
+            String postId = createPost.path("post").path("id").asString();
             Log.infof("Scheduled Buffer post %s for talk #%d on channel %s", postId, talkId, channelId);
             return postId;
         } else {
-            String message = createPost.getString("message", "Unknown error");
+            String message = createPost.path("message").asString("Unknown error");
             throw new RuntimeException("Buffer API error (" + typename + "): " + message);
         }
     }
@@ -323,12 +325,12 @@ public class TalkBufferSchedulerService {
                             response.getErrors().stream().map(e -> e.getMessage()).collect(Collectors.joining(", ")));
                     continue;
                 }
-                JsonObject result = response.getData().getJsonObject("deletePost");
-                String typename = result.getString("__typename");
+                JsonNode result = response.getData().path("deletePost");
+                String typename = result.path("__typename").asString();
                 if ("DeletePostSuccess".equals(typename)) {
                     Log.infof("Deleted Buffer post %s", postId);
                 } else {
-                    Log.warnf("Failed to delete Buffer post %s: %s", postId, result.getString("message", "Unknown error"));
+                    Log.warnf("Failed to delete Buffer post %s: %s", postId, result.path("message").asString("Unknown error"));
                 }
             } catch (Exception e) {
                 Log.warnf(e, "Error deleting Buffer post %s", postId);
@@ -338,7 +340,7 @@ public class TalkBufferSchedulerService {
 
     @Transactional
     public void deleteBufferPost(Long id) throws Exception {
-        BufferPost bp = BufferPost.findById(id);
+        BufferPost bp = BufferPost_.repo().findById(id);
         if (bp == null) {
             throw new RuntimeException("BufferPost not found: " + id);
         }
@@ -370,9 +372,9 @@ public class TalkBufferSchedulerService {
     }
 
     public SchedulerStatus getStatus() {
-        long totalTalks = Talk.count();
-        long processedTalks = Talk.countWithBufferPost();
-        long remainingTalks = Talk.countWithoutBufferPost();
+        long totalTalks = Talk_.repo().count();
+        long processedTalks = Talk_.repo().countWithBufferPost();
+        long remainingTalks = Talk_.repo().countWithoutBufferPost();
 
         return new SchedulerStatus(isRunning, totalTalks, processedTalks, remainingTalks);
     }

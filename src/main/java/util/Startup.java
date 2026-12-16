@@ -17,8 +17,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import io.quarkiverse.renarde.transporter.DatabaseTransporter;
 import io.quarkus.elytron.security.common.BcryptUtil;
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
+import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.logging.Log;
 import io.quarkus.runtime.LaunchMode;
 import io.quarkus.runtime.StartupEvent;
@@ -39,7 +38,7 @@ public class Startup {
     public void start(@Observes StartupEvent evt) {
         // in DEV mode we seed some data
         if(LaunchMode.current() == LaunchMode.DEVELOPMENT) {
-        	if(User.findByUsername("user") == null) {
+        	if(User_.repo().findByUsername("user") == null) {
         		Log.infof("Adding test admin username: 'user', password: 'user'");
         		User user = new User();
         		user.firstName = "Testing";
@@ -52,39 +51,40 @@ public class Startup {
         		Log.infof("Test user already exists: not adding");
         	}
         	if(devAutoSetupUrl.isPresent()) {
-        		if(Organiser.count() == 0) {
+        		if(Organiser_.repo().count() == 0) {
         			String dataSource = devAutoSetupUrl.get();
         			Log.infof("Loading data from %s", dataSource);
         			try {
         				try(InputStream is = new URL(dataSource).openStream()){
         					String json = new String(is.readAllBytes(), StandardCharsets.UTF_8);
         					// FIXME: this is not nice
-        					Configuration.deleteAll();
-        					Organiser.deleteAll();
-        					PreviousSpeaker.deleteAll();
-        					PricePack.deleteAll();
-        					PricePackDate.deleteAll();
-        					Speaker.deleteAll(); 
-        					Sponsor.deleteAll();
-        					Talk.deleteAll();
-        					Slot.deleteAll();
-        					TalkTheme.deleteAll();
-        					TalkType.deleteAll();
-        					TemporarySlot.deleteAll();
-        					Track.deleteAll();
-        					Map<Class<?>,List<? extends PanacheEntityBase>> entities = DatabaseTransporter.importEntities(json);
+        					Configuration_.repo().deleteAll();
+        					Organiser_.repo().deleteAll();
+        					PreviousSpeaker_.repo().deleteAll();
+        					PricePack_.repo().deleteAll();
+        					PricePackDate_.repo().deleteAll();
+        					Speaker_.repo().deleteAll(); 
+        					Sponsor_.repo().deleteAll();
+        					Talk_.repo().deleteAll();
+        					Slot_.repo().deleteAll();
+        					TalkTheme_.repo().deleteAll();
+        					TalkType_.repo().deleteAll();
+        					TemporarySlot_.repo().deleteAll();
+        					Track_.repo().deleteAll();
+        					Map<Class<?>,List<?>> entities = DatabaseTransporter.importEntities(json);
         					// Load the entities in the proper order: relation targets before relation owners
-        					for (Class<? extends PanacheEntityBase> entityType : DatabaseTransporter.sortedEntityTypes()) {
-        						List<? extends PanacheEntityBase> list = entities.get(entityType);
+        					for (Class<?> entityType : DatabaseTransporter.sortedEntityTypes()) {
+        						List<?> list = entities.get(entityType);
         						if(list != null) {
-        							for (PanacheEntityBase entity : list) {
+        							for (Object o : list) {
+        								ManagedEntity entity = (ManagedEntity) o;
         								if(entity instanceof Speaker sp) {
         									// for testing stuff
         									sp.email = "email@example.com";
         								}
         								// FIXME: this is not nice
         								// remove the ID, to get a fresh entity
-        								((PanacheEntity)entity).id = null;
+        								((ManagedEntity)entity).id = null;
         								entity.persist();
         							}
         						}

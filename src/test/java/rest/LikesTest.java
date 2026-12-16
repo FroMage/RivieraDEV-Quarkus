@@ -1,5 +1,6 @@
 package rest;
 
+import model.Talk_;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -41,7 +42,7 @@ public class LikesTest {
     }
 
     private static int likes(Talk talk) {
-        return QuarkusTransaction.requiringNew().call(() -> ((Talk) Talk.findById(talk.id)).nbLikes);
+        return QuarkusTransaction.requiringNew().call(() -> ((Talk) Talk_.repo().findById(talk.id)).nbLikes);
     }
 
     @Test

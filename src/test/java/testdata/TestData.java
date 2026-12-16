@@ -1,5 +1,9 @@
 package testdata;
 
+import org.hibernate.Hibernate;
+import model.Speaker_;
+import model.Talk_;
+import model.User_;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -12,7 +16,6 @@ import java.util.function.Supplier;
 
 import javax.imageio.ImageIO;
 
-import io.quarkus.hibernate.orm.panache.Panache;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import model.BreakType;
 import model.Language;
@@ -107,7 +110,7 @@ public class TestData {
             sponsor.about = "About sponsor " + n;
             sponsor.aboutEN = "About sponsor " + n;
             sponsor.level = level;
-            sponsor.logo = Panache.getSession().getLobHelper().createBlob(png(100, 50));
+            sponsor.logo = Hibernate.getLobHelper().createBlob(png(100, 50));
             customiser.accept(sponsor);
             sponsor.persist();
             return sponsor;
@@ -172,7 +175,7 @@ public class TestData {
     /** Makes sure the admin user exists, and returns its name */
     public static String adminUser() {
         return inTransaction(() -> {
-            if (User.findByUsername(ADMIN_USER) == null) {
+            if (User_.repo().findByUsername(ADMIN_USER) == null) {
                 User user = new User();
                 user.firstName = "Test";
                 user.lastName = "Admin";
@@ -186,8 +189,8 @@ public class TestData {
 
     public static void addSpeaker(Talk talk, Speaker speaker) {
         QuarkusTransaction.requiringNew().run(() -> {
-            Talk managedTalk = Talk.findById(talk.id);
-            Speaker managedSpeaker = Speaker.findById(speaker.id);
+            Talk managedTalk = Talk_.repo().findById(talk.id);
+            Speaker managedSpeaker = Speaker_.repo().findById(speaker.id);
             managedTalk.speakers.add(managedSpeaker);
             managedSpeaker.talks.add(managedTalk);
         });
@@ -195,12 +198,12 @@ public class TestData {
 
     /** Applies a change to a talk, in its own transaction (and so triggers the lifecycle callbacks) */
     public static void update(Talk talk, Consumer<Talk> change) {
-        QuarkusTransaction.requiringNew().run(() -> change.accept(Talk.findById(talk.id)));
+        QuarkusTransaction.requiringNew().run(() -> change.accept(Talk_.repo().findById(talk.id)));
     }
 
     /** A large object for a photo or logo, to be used in the lambda of one of the methods above */
     public static Blob blob(byte[] bytes) {
-        return Panache.getSession().getLobHelper().createBlob(bytes);
+        return Hibernate.getLobHelper().createBlob(bytes);
     }
 
     public static PreviousSpeaker previousSpeaker(Consumer<PreviousSpeaker> customiser) {

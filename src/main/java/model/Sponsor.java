@@ -21,7 +21,13 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.validator.constraints.Length;
 import org.hibernate.validator.constraints.URL;
 
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.annotation.Nullable;
+import jakarta.data.repository.OrderBy;
+import jakarta.data.repository.First;
+import jakarta.data.repository.Query;
+import jakarta.data.repository.Find;
 import io.quarkus.logging.Log;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -31,7 +37,7 @@ import jakarta.persistence.PreUpdate;
 import jakarta.validation.constraints.NotBlank;
 
 @Entity
-public class Sponsor extends PanacheEntity implements Comparable<Sponsor> {
+public class Sponsor extends ManagedEntity implements Comparable<Sponsor> {
 	@NotBlank
 	public String company;
 	@JdbcTypeCode(Types.LONGVARCHAR)
@@ -134,54 +140,53 @@ public class Sponsor extends PanacheEntity implements Comparable<Sponsor> {
             return this.sponsorsPreviousYears;
         }
     }
-    
-    public static SponsorsToDisplay getSponsorsToDisplay() {
-        boolean mustDisplaySponsorsPreviousYears = true;
 
-        Map<SponsorShip, List<Sponsor>> sponsors = new TreeMap<SponsorShip, List<Sponsor>>();
-        for (SponsorShip sponsorShip : SponsorShip.values()) {
-            if (sponsorShip != SponsorShip.PreviousYears) {
-                List<Sponsor> sponsorsBySponsorShip = findByLevel(sponsorShip);
-                if (sponsorsBySponsorShip != null && sponsorsBySponsorShip.size() > 0) {
-                    mustDisplaySponsorsPreviousYears = false;
-                    Collections.sort(sponsorsBySponsorShip);
-                    sponsors.put(sponsorShip, sponsorsBySponsorShip);
+    public interface Repo extends ManagedRepository<Sponsor> {
+
+        default SponsorsToDisplay getSponsorsToDisplay() {
+            boolean mustDisplaySponsorsPreviousYears = true;
+    
+            Map<SponsorShip, List<Sponsor>> sponsors = new TreeMap<SponsorShip, List<Sponsor>>();
+            for (SponsorShip sponsorShip : SponsorShip.values()) {
+                if (sponsorShip != SponsorShip.PreviousYears) {
+                    List<Sponsor> sponsorsBySponsorShip = findByLevel(sponsorShip);
+                    if (sponsorsBySponsorShip != null && sponsorsBySponsorShip.size() > 0) {
+                        mustDisplaySponsorsPreviousYears = false;
+                        Collections.sort(sponsorsBySponsorShip);
+                        sponsors.put(sponsorShip, sponsorsBySponsorShip);
+                    }
                 }
             }
+    
+            List<Sponsor> sponsorsPreviousYears = null;
+            if (mustDisplaySponsorsPreviousYears) {
+                sponsorsPreviousYears = findByLevel(SponsorShip.PreviousYears);
+                Collections.sort(sponsorsPreviousYears);
+            }
+    
+            return new SponsorsToDisplay(sponsors, sponsorsPreviousYears);
         }
 
-        List<Sponsor> sponsorsPreviousYears = null;
-        if (mustDisplaySponsorsPreviousYears) {
-            sponsorsPreviousYears = findByLevel(SponsorShip.PreviousYears);
-            Collections.sort(sponsorsPreviousYears);
-        }
+        @Find
+        List<Sponsor> findByLevel(SponsorShip level);
 
-        return new SponsorsToDisplay(sponsors, sponsorsPreviousYears);
-    }
+        @Find
+        @OrderBy("company")
+        List<Sponsor> findAllOrderedByCompany();
 
-    public static List<Sponsor> findByLevel(SponsorShip level) {
-        return list("level", level);
-    }
+        /** Next sponsor (other than previous years') not yet scheduled on Buffer. */
+        @Query("where bufferPost is null and level != model.SponsorShip.PreviousYears")
+        @OrderBy("id")
+        @Nullable Sponsor findNextWithoutBufferPost();
 
-    public static List<Sponsor> findAllOrderedByCompany() {
-        return list("ORDER BY company");
-    }
+        /** Sponsors eligible for Buffer posts (all but previous years'). */
+        @Query("select count(*) from Sponsor where level != model.SponsorShip.PreviousYears")
+        long countForBuffer();
 
-    /** Next sponsor (other than previous years') not yet scheduled on Buffer. */
-    public static Sponsor findNextWithoutBufferPost() {
-        return find("bufferPost IS NULL AND level != ?1 ORDER BY id", SponsorShip.PreviousYears).firstResult();
-    }
+        @Query("select count(*) from Sponsor where bufferPost is not null and level != model.SponsorShip.PreviousYears")
+        long countWithBufferPost();
 
-    /** Sponsors eligible for Buffer posts (all but previous years'). */
-    public static long countForBuffer() {
-        return count("level != ?1", SponsorShip.PreviousYears);
-    }
-
-    public static long countWithBufferPost() {
-        return count("bufferPost IS NOT NULL AND level != ?1", SponsorShip.PreviousYears);
-    }
-
-    public static long countWithoutBufferPost() {
-        return count("bufferPost IS NULL AND level != ?1", SponsorShip.PreviousYears);
+        @Query("select count(*) from Sponsor where bufferPost is null and level != model.SponsorShip.PreviousYears")
+        long countWithoutBufferPost();
     }
 }

@@ -1,5 +1,10 @@
 package rest;
 
+import model.Slot_;
+import model.TalkTheme_;
+import model.TalkType_;
+import model.Talk_;
+import model.Track_;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -41,11 +46,11 @@ public class Excel extends Controller {
 	public byte[] excel() throws IOException {
 		try(XSSFWorkbook wb = new XSSFWorkbook()){
 			// data
-	        List<Date> days = Slot.findDays();
-	        List<Track> tracks = Track.listAll();
+	        List<Date> days = Slot_.repo().findDays();
+	        List<Track> tracks = Track_.repo().listAll();
 	        Collections.sort(tracks);
-	        List<TalkTheme> themes = TalkTheme.findUsedThemes();
-	        List<TalkType> types = TalkType.findUsedTypes();
+	        List<TalkTheme> themes = TalkTheme_.repo().findUsedThemes();
+	        List<TalkType> types = TalkType_.repo().findUsedTypes();
 	        Collections.sort(types);
 	        Level[] levels = Level.values();
 	        Language[] languages = Language.values();
@@ -103,7 +108,7 @@ public class Excel extends Controller {
 	        
 	        Map<Date, List<Track>> tracksPerDays = new HashMap<Date, List<Track>>();
 	        for (Date day : days) {
-	            List<Track> tracksPerDay = Talk.findTracksPerDay(day);
+	            List<Track> tracksPerDay = Talk_.repo().findTracksPerDay(day);
 	            Collections.sort(tracksPerDay);
 	            tracksPerDays.put(day, tracksPerDay);
 	            
@@ -163,7 +168,7 @@ public class Excel extends Controller {
 				
 				
 				
-				List<Slot> multiPerDay = Slot.findMultiPerDay(day);
+				List<Slot> multiPerDay = Slot_.repo().findMultiPerDay(day);
 	            for (int j = 0; j < multiPerDay.size(); j++) {
 	            	XSSFRow slotRow = daySheet.createRow(4+j);
 					Slot slot = multiPerDay.get(j);

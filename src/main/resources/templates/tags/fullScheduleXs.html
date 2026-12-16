@@ -1,7 +1,7 @@
 {#let tracks=tracksPerDays.get(day)}
 <table class="fullSchedule">
     
-    {#for slot in model_Slot:findPerDay(day)}
+    {#for slot in schedule:slotsPerDay(day)}
         <tr>
             <td class="fullSchedule__time">
                 <span>{slot.startDate.format('HH:mm')}</span>

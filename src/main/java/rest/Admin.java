@@ -1,5 +1,14 @@
 package rest;
 
+import org.hibernate.Hibernate;
+import model.BufferPost_;
+import model.Organiser_;
+import model.Slot_;
+import model.Speaker_;
+import model.Sponsor_;
+import model.TalkTheme_;
+import model.TalkType_;
+import model.Talk_;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.net.URL;
@@ -19,7 +28,6 @@ import javax.imageio.ImageIO;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.quarkus.hibernate.orm.panache.Panache;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
@@ -165,7 +173,7 @@ public class Admin extends Controller {
                 for (String jsonCategory : jsonTalk.categories) {
                     Log.infof(" Category %s", jsonCategory);
 
-                    TalkTheme talkTheme = TalkTheme.findByTheme(jsonCategory);
+                    TalkTheme talkTheme = TalkTheme_.repo().findByTheme(jsonCategory);
                     if (talkTheme == null) {
                         talkTheme = new TalkTheme();
                         talkTheme.theme = jsonCategory;
@@ -180,7 +188,7 @@ public class Admin extends Controller {
                 Log.infof("Importing %s formats", jsonTalk.formats.size());
                 for (String jsonFormat : jsonTalk.formats) {
                     Log.infof(" Format %s", jsonFormat);
-                    TalkType talkType = TalkType.findByTypeEN(jsonFormat);
+                    TalkType talkType = TalkType_.repo().findByTypeEN(jsonFormat);
                     if (talkType == null) {
                         talkType = new TalkType();
                         talkType.typeEN = jsonFormat;
@@ -193,7 +201,7 @@ public class Admin extends Controller {
                 Log.infof("Importing %s speakers", jsonTalk.speakers.size());
                 for (JsonSpeaker jsonSpeaker : jsonTalk.speakers) {
                     Log.infof(" Speaker %s, bio: %s", jsonSpeaker.name, jsonSpeaker.bio);
-                    Speaker speaker = Speaker.findByEmail(jsonSpeaker.email);
+                    Speaker speaker = Speaker_.repo().findByEmail(jsonSpeaker.email);
                     if (speaker == null) {
 
                         speaker = new Speaker();
@@ -243,7 +251,7 @@ public class Admin extends Controller {
                                     ByteArrayOutputStream baos = new ByteArrayOutputStream();
                                     ImageUtil.writeImage(scaledImage, baos);
                                     scaledImage.flush();
-                                    speaker.photo = Panache.getSession().getLobHelper().createBlob(baos.toByteArray());
+                                    speaker.photo = Hibernate.getLobHelper().createBlob(baos.toByteArray());
                                 }
                             } catch (FileNotFoundException x) {
                                 // ignore, this is a 404
@@ -262,7 +270,7 @@ public class Admin extends Controller {
             Log.infof("Importing %s talks", program.proposals.size());
             for (JsonTalk jsonTalk : program.proposals) {
                 Log.infof(" Talk %s", jsonTalk.id);
-                Talk talk = Talk.findByImportId(jsonTalk.id);
+                Talk talk = Talk_.repo().findByImportId(jsonTalk.id);
                 if (talk == null) {
                     talk = new Talk();
                     talk.descriptionEN = jsonTalk.abstractField;
@@ -295,7 +303,7 @@ public class Admin extends Controller {
     
     @Transactional
     public Response speakerPhotosZip() throws IOException, SQLException {
-        List<Speaker> speakers = Speaker.listAll();
+        List<Speaker> speakers = Speaker_.repo().listAll();
         ByteArrayOutputStream baos = new ByteArrayOutputStream(4096);
         Map<String,Integer> dupeCount = new HashMap<>();
         try(ZipOutputStream zos = new ZipOutputStream(baos)){
@@ -325,12 +333,12 @@ public class Admin extends Controller {
     }
     
     public TemplateInstance speakerEmails() {
-        List<Speaker> speakers = Speaker.findAllOrderedByFirstName();
+        List<Speaker> speakers = Speaker_.repo().findAllOrderedByFirstName();
         return Templates.speakerEmails(speakers);
     }
 
     public TemplateInstance speakerEmailCompany() {
-        List<Speaker> speakers = Speaker.findAllOrderedByFirstName();
+        List<Speaker> speakers = Speaker_.repo().findAllOrderedByFirstName();
         return Templates.speakerEmailsCompany(speakers);
     }
 
@@ -352,7 +360,7 @@ public class Admin extends Controller {
     }
     
     public TemplateInstance speakerBadges() {
-    	List<Speaker> speakers = Speaker.findAllOrderedByLastName();
+    	List<Speaker> speakers = Speaker_.repo().findAllOrderedByLastName();
     	List<Badge> badges = new ArrayList<Badge>();
     	for (Speaker speaker : speakers) {
 			badges.add(new Badge(speaker.firstName, speaker.lastName, speaker.company, "SPEAKER", speaker.email));
@@ -361,7 +369,7 @@ public class Admin extends Controller {
     }
 
     public TemplateInstance organiserBadges() {
-    	List<Organiser> organisers = Organiser.findAllOrderedByLastName();
+    	List<Organiser> organisers = Organiser_.repo().findAllOrderedByLastName();
     	List<Badge> badges = new ArrayList<Badge>();
     	for (Organiser organiser : organisers) {
 			badges.add(new Badge(organiser.firstName, organiser.lastName, organiser.company, "STAFF", null));
@@ -370,7 +378,7 @@ public class Admin extends Controller {
     }
 
     public TemplateInstance sponsorBadges() {
-    	List<Sponsor> sponsors = Sponsor.findAllOrderedByCompany();
+    	List<Sponsor> sponsors = Sponsor_.repo().findAllOrderedByCompany();
     	List<Badge> badges = new ArrayList<Badge>();
     	for (Sponsor sponsor : sponsors) {
     		if(sponsor.level != SponsorShip.PreviousYears) {
@@ -402,14 +410,14 @@ public class Admin extends Controller {
     }
 
     public TemplateInstance index() {
-        List<Date> days = Slot.findDays();
+        List<Date> days = Slot_.repo().findDays();
 
         return Templates.index(days);
     }
 
     public TemplateInstance bufferScheduler() {
         TalkBufferSchedulerService.SchedulerStatus status = bufferSchedulerService.getStatus();
-        List<BufferPost> posts = BufferPost.findForTalks();
+        List<BufferPost> posts = BufferPost_.repo().findForTalks();
         return Templates.bufferScheduler(status, posts);
     }
 
@@ -450,7 +458,7 @@ public class Admin extends Controller {
 
     public TemplateInstance sponsorScheduler() {
         SponsorBufferSchedulerService.SchedulerStatus status = sponsorBufferSchedulerService.getStatus();
-        List<BufferPost> posts = BufferPost.findForSponsors();
+        List<BufferPost> posts = BufferPost_.repo().findForSponsors();
         return Templates.sponsorScheduler(status, posts);
     }
 
@@ -474,12 +482,12 @@ public class Admin extends Controller {
     }
 
     public TemplateInstance sponsorTwitter() {
-        Map<SponsorShip, List<Sponsor>> sponsors = Sponsor.getSponsorsToDisplay().getSponsors();
+        Map<SponsorShip, List<Sponsor>> sponsors = Sponsor_.repo().getSponsorsToDisplay().getSponsors();
         return Templates.sponsorTwitter(sponsors);
     }
 
     public TemplateInstance slidesSecrets() {
-        List<Talk> talks = Talk.findNotBreaks();
+        List<Talk> talks = Talk_.repo().findNotBreaks();
         return Templates.slidesSecrets(talks);
     }
 
@@ -492,7 +500,7 @@ public class Admin extends Controller {
 
     @POST
     public void sendSlidesEmails() {
-        List<Talk> talks = Talk.findNotBreaksWithoutSlides();
+        List<Talk> talks = Talk_.repo().findNotBreaksWithoutSlides();
         int sent = 0;
         List<String> errors = new ArrayList<>();
         for (Talk talk : talks) {
@@ -517,7 +525,7 @@ public class Admin extends Controller {
 
     @POST
     public void sendTestSlidesEmail(@RestPath Long id) {
-        Talk talk = Talk.findById(id);
+        Talk talk = Talk_.repo().findById(id);
         notFoundIfNull(talk);
         try {
             Emails.slidesRequest(talk, "info@rivieradev.fr");
@@ -531,7 +539,7 @@ public class Admin extends Controller {
 
     @POST
     public void sendSlidesEmailForTalk(@RestPath Long id) {
-        Talk talk = Talk.findById(id);
+        Talk talk = Talk_.repo().findById(id);
         notFoundIfNull(talk);
         String[] emails = speakerEmails(talk);
         if (emails.length == 0) {

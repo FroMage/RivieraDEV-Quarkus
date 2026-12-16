@@ -1,5 +1,7 @@
 package rest;
 
+import model.Speaker_;
+import model.Talk_;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -48,7 +50,7 @@ public class OpenFeedback extends Controller {
     public RestResponse<Root> openFeedback(){
         Root ret = new Root();
 
-        List<Talk> talks = Talk.listAll();
+        List<Talk> talks = Talk_.repo().listAll();
         for(Talk talk : talks){
             OFSession session = new OFSession();
 
@@ -76,7 +78,7 @@ public class OpenFeedback extends Controller {
             ret.sessions.put(talk.id.toString(), session);
         }
     }
-        List<Speaker> speakers = Speaker.listAll();
+        List<Speaker> speakers = Speaker_.repo().listAll();
         for(Speaker speaker : speakers){
             OFSpeaker ofspeaker = new OFSpeaker();
 

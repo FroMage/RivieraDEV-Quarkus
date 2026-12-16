@@ -10,7 +10,11 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.validator.constraints.Length;
 import org.hibernate.validator.constraints.URL;
 
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.data.repository.OrderBy;
+import jakarta.data.repository.Find;
+import jakarta.data.repository.Query;
 import jakarta.persistence.Entity;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -18,7 +22,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 
 @Entity
-public class Organiser extends PanacheEntity {
+public class Organiser extends ManagedEntity {
 	public String firstName;
 	@NotEmpty
 	public String lastName;
@@ -54,15 +58,21 @@ public class Organiser extends PanacheEntity {
 		return firstName+" "+lastName;
 	}
 
-	public static List<Organiser> organisers() {
-		return list("orga = true ORDER BY firstName, lastName");
-	}
+    public interface Repo extends ManagedRepository<Organiser> {
 
-	public static List<Organiser> cfp() {
-		return list("cfp = true ORDER BY firstname, lastname");
-	}
+    	@Query("where orga = true")
+    	@OrderBy("firstName")
+    	@OrderBy("lastName")
+    	List<Organiser> organisers();
 
-	public static List<Organiser> findAllOrderedByLastName() {
-		return list("ORDER BY lastName, firstName");
-	}
+    	@Query("where cfp = true")
+    	@OrderBy("firstName")
+    	@OrderBy("lastName")
+    	List<Organiser> cfp();
+
+    	@Find
+    	@OrderBy("lastName")
+    	@OrderBy("firstName")
+    	List<Organiser> findAllOrderedByLastName();
+    }
 }

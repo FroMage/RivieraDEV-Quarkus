@@ -1,5 +1,8 @@
 package rest;
 
+import org.hibernate.Hibernate;
+import model.Banner_;
+import model.Talk_;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -13,7 +16,6 @@ import java.sql.Blob;
 
 import org.junit.jupiter.api.Test;
 
-import io.quarkus.hibernate.orm.panache.Panache;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.response.Response;
 import jakarta.inject.Inject;
@@ -41,7 +43,7 @@ public class BannerCachingTest {
     private String[] storedBanner(Talk talk, String language) throws Exception {
         tx.begin();
         try {
-            Banner banner = Banner.find(talk, language);
+            Banner banner = Banner_.repo().find(talk, language);
             if (banner == null) {
                 return null;
             }
@@ -55,16 +57,15 @@ public class BannerCachingTest {
 
     private void replaceStoredImage(Talk talk, String language, String content) throws Exception {
         tx.begin();
-        Banner banner = Banner.find(talk, language);
-        banner.png = Panache.getSession().getLobHelper().createBlob(content.getBytes(StandardCharsets.UTF_8));
+        Banner banner = Banner_.repo().find(talk, language);
+        banner.png = Hibernate.getLobHelper().createBlob(content.getBytes(StandardCharsets.UTF_8));
         tx.commit();
     }
 
     private long largeObjects() throws Exception {
         tx.begin();
         try {
-            return ((Number) Panache.getEntityManager()
-                    .createNativeQuery("select count(*) from pg_largeobject_metadata").getSingleResult()).longValue();
+            return Banner_.repo().countLargeObjects();
         } finally {
             tx.commit();
         }
@@ -153,7 +154,7 @@ public class BannerCachingTest {
 
         // the banner goes with the talk
         tx.begin();
-        Talk.deleteById(talk.id);
+        Talk_.repo().deleteById(talk.id);
         tx.commit();
         assertThat(storedBanner(talk, "en"), equalTo(null));
         assertThat(storedBanner(talk, "fr"), equalTo(null));

@@ -1,5 +1,6 @@
 package util;
 
+import model.Banner_;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -17,8 +18,7 @@ import org.jboss.resteasy.reactive.common.core.BlockingOperationSupport;
 import org.jboss.resteasy.reactive.server.ServerResponseFilter;
 
 import io.quarkiverse.renarde.pdf.Pdf;
-import io.quarkus.hibernate.orm.panache.Panache;
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
+import io.quarkus.data.hibernate.ManagedEntity;
 import io.quarkus.logging.Log;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.qute.TemplateInstance;
@@ -130,7 +130,7 @@ public class BannerCache {
      * current version, otherwise the memoized image if it is current, and otherwise a rendering of the template
      * which is memoized once the image has been generated.
      */
-    public Response serve(Request request, PanacheEntityBase owner, String language, Key key,
+    public Response serve(Request request, ManagedEntity owner, String language, Key key,
             Supplier<TemplateInstance> template) {
         EntityTag etag = new EntityTag(hash(key.identity.toString()));
         // Workaround for https://github.com/quarkusio/quarkus/issues/41110
@@ -168,10 +168,10 @@ public class BannerCache {
         return response;
     }
 
-    private byte[] memoized(PanacheEntityBase owner, String language, String etag) {
+    private byte[] memoized(ManagedEntity owner, String language, String etag) {
         // reading a large object needs a transaction
         return QuarkusTransaction.joiningExisting().call(() -> {
-            Banner banner = Banner.find(owner, language);
+            Banner banner = Banner_.repo().find(owner, language);
             if (banner == null || banner.png == null || !etag.equals(banner.etag)) {
                 return null;
             }
@@ -209,8 +209,8 @@ public class BannerCache {
         void store(byte[] png) {
             try {
                 QuarkusTransaction.requiringNew().run(() -> {
-                    PanacheEntityBase owner = (PanacheEntityBase) Panache.getEntityManager().getReference(ownerType, ownerId);
-                    Banner.store(owner, language, etag, png);
+                    ManagedEntity owner = (ManagedEntity) Banner_.repo().getSession().getReference(ownerType, ownerId);
+                    Banner_.repo().store(owner, language, etag, png);
                 });
             } catch (RuntimeException e) {
                 // this can happen if the banner is requested concurrently and another request stored it first,
@@ -221,7 +221,7 @@ public class BannerCache {
         }
     }
 
-    private static Long idOf(PanacheEntityBase owner) {
+    private static Long idOf(ManagedEntity owner) {
         if (owner instanceof Talk talk) {
             return talk.id;
         } else if (owner instanceof Speaker speaker) {

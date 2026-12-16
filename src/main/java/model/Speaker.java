@@ -11,7 +11,13 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.validator.constraints.Length;
 import org.hibernate.validator.constraints.URL;
 
-import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import io.quarkus.data.hibernate.ManagedEntity;
+import io.quarkus.data.hibernate.ManagedRepository;
+import jakarta.annotation.Nullable;
+import jakarta.data.repository.OrderBy;
+import jakarta.data.repository.Query;
+import jakarta.data.repository.First;
+import jakarta.data.repository.Find;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.PrePersist;
@@ -19,7 +25,7 @@ import jakarta.persistence.PreUpdate;
 import jakarta.validation.constraints.NotBlank;
 
 @Entity
-public class Speaker extends PanacheEntity implements Comparable<Speaker> {
+public class Speaker extends ManagedEntity implements Comparable<Speaker> {
 	public String firstName;
 	@NotBlank
 	public String lastName;
@@ -78,19 +84,28 @@ public class Speaker extends PanacheEntity implements Comparable<Speaker> {
 		return talksTwitter.toString();
 	}
 
-	public static List<Speaker> findAllOrderedByLastName() {
-		return list("ORDER BY lastName, firstName");
-	}
+    public interface Repo extends ManagedRepository<Speaker> {
+    	@Query("select count(*) from Speaker where email = :email")
+    	long countByEmail(String email);
 
-	public static List<Speaker> findAllOrderedByFirstName() {
-		return list("ORDER BY firstName, lastName");
-	}
 
-	public static List<Speaker> findStars() {
-		return list("star = true ORDER BY lastName, firstName");
-	}
 
-	public static Speaker findByEmail(String email) {
-		return find("email", email).firstResult();
-	}
+    	@Find
+    	@OrderBy("lastName")
+    	@OrderBy("firstName")
+    	List<Speaker> findAllOrderedByLastName();
+
+    	@Find
+    	@OrderBy("firstName")
+    	@OrderBy("lastName")
+    	List<Speaker> findAllOrderedByFirstName();
+
+    	@Query("where star = true")
+    	@OrderBy("lastName")
+    	@OrderBy("firstName")
+    	List<Speaker> findStars();
+
+    	@Find @First
+    	@Nullable Speaker findByEmail(String email);
+    }
 }
