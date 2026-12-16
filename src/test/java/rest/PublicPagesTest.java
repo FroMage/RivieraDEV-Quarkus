@@ -43,7 +43,7 @@ public class PublicPagesTest {
         TalkType type = TestData.type();
         speaker = TestData.speaker();
         long hour = 60 * 60 * 1000;
-        long start = Date.valueOf("2026-07-06").getTime() + 9 * hour;
+        long start = Date.valueOf("2027-07-05").getTime() + 9 * hour;
         var slot = TestData.slot(new java.util.Date(start), new java.util.Date(start + hour));
         talk = TestData.talk(t -> {
             t.track = track;
@@ -79,7 +79,7 @@ public class PublicPagesTest {
         List<String> pages = new ArrayList<>(List.of(
                 "/", "/photos", "/access", "/coc", "/subscribe", "/schedule", "/schedule-supersecret",
                 "/talks", "/speakers", "/team", "/schools", "/live", "/live/" + track.title, "/live-twitter/" + track.title,
-                "/fishmarket/2026-07-06",
+                "/fishmarket/2027-07-05",
                 "/speaker/" + speaker.id, "/sponsor/" + sponsor.id, "/session/" + talk.id,
                 "/talk/" + talk.slidesSecret + "/submit-slides",
                 // the HTML the banners are rendered from

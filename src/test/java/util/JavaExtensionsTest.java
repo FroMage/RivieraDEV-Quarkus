@@ -53,9 +53,9 @@ public class JavaExtensionsTest {
 
     @Test
     public void formatDateInTheGivenLanguage() {
-        Calendar calendar = new GregorianCalendar(2026, Calendar.JULY, 6);
-        assertEquals("July 6", JavaExtensions.format(calendar.getTime(), "MMMM d", "en"));
-        assertEquals("juillet 6", JavaExtensions.format(calendar.getTime(), "MMMM d", "fr"));
+        Calendar calendar = new GregorianCalendar(2027, Calendar.JULY, 5);
+        assertEquals("July 5", JavaExtensions.format(calendar.getTime(), "MMMM d", "en"));
+        assertEquals("juillet 5", JavaExtensions.format(calendar.getTime(), "MMMM d", "fr"));
     }
 
     @Test
