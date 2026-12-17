@@ -316,13 +316,10 @@ public class Admin extends Controller {
                 String ext = slash != -1 ? type.substring(slash+1) : type;
                 String name = speaker.firstName+"-"+speaker.lastName;
                 name = JavaExtensions.removeAccents(name);
-                Integer count = dupeCount.get(name);
-                if(count != null) {
-                    count++;
+                // count the speakers with the same name, and number the ones after the first
+                int count = dupeCount.merge(name, 1, Integer::sum);
+                if(count > 1) {
                     name += "-"+count;
-                    dupeCount.put(name, count);
-                } else {
-                    dupeCount.put(name, 1);
                 }
                 zos.putNextEntry(new ZipEntry(name+"."+ext));
                 zos.write(photo);
