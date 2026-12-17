@@ -13,7 +13,7 @@ random () {
  echo
 }
 
-APP=rivieradev-quarkus-2026
+APP=rivieradev-quarkus-2027
 QUARKUS_USER=quarkus
 CLUSTER=
 

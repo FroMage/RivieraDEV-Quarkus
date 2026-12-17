@@ -1,6 +1,6 @@
 Hi,
 
-Thank you for speaking at Riviera DEV 2026! We hope you enjoyed the conference.
+Thank you for speaking at Riviera DEV 2027! We hope you enjoyed the conference.
 
 We'd like to add a link to your slides on our program page for your talk "{talk.title}", so attendees can find them easily.
 

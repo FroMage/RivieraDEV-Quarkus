@@ -7,7 +7,7 @@
 # Uncomment this to turn on verbose mode.
 #export DH_VERBOSE=1
 
-NAME=rivieradev-quarkus-2026
+NAME=rivieradev-quarkus-2027
 
 DEB_PATH=debian/$(NAME)
 BIN_PATH=/usr/bin/
@@ -15,14 +15,14 @@ INSTALL_PATH=/usr/share/$(NAME)
 ETC_PATH=/etc/$(NAME)
 LOG_PATH=/var/log/$(NAME)
 LIB_PATH=/var/lib/$(NAME)
-RUN_PATH=/var/run/$(NAME)
 TMP_PATH=/tmp/$(NAME)
 
 %:
-	dh  $@
+	dh $@ --without=single-binary
 
 override_dh_auto_install: 
-	install -d $(DEB_PATH)$(INSTALL_PATH) $(DEB_PATH)$(ETC_PATH) $(DEB_PATH)$(LOG_PATH) $(DEB_PATH)$(LIB_PATH) $(DEB_PATH)$(RUN_PATH) $(DEB_PATH)$(BIN_PATH) $(DEB_PATH)$(TMP_PATH)
+	install -d $(DEB_PATH)$(INSTALL_PATH) $(DEB_PATH)$(ETC_PATH) $(DEB_PATH)$(LOG_PATH) $(DEB_PATH)$(LIB_PATH) $(DEB_PATH)$(BIN_PATH) $(DEB_PATH)$(TMP_PATH)
+	install -D -m 644 debian/$(NAME).default $(DEB_PATH)/etc/default/$(NAME)
 	cp target/website-1.0.0-SNAPSHOT-runner $(DEB_PATH)$(INSTALL_PATH)/$(NAME)
 	cp target/lib*.so $(DEB_PATH)$(INSTALL_PATH)/
 	cp src/main/resources/application.properties $(DEB_PATH)$(ETC_PATH)
